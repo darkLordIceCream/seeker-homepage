@@ -48,6 +48,9 @@ Tailwind CSS 4 + TypeScript 6 (strict)**, deployed to **Cloudflare Pages**.
   `story-of-time-article`（见
   `.agents/skills/story-of-time-article/SKILL.md`），公益板块新文章 →
   `welfare-article`
+- 工程任务的通用流程用对应 playbook：任务调查 → `investigate`，页面视觉验收 →
+  `visual-parity`（均见
+  `.agents/skills/<name>/SKILL.md`；编码任务动手前先走 investigate）
 
 ## Startup Workflow
 

@@ -2797,6 +2797,27 @@ shadcn 变量名上直接换值为 Seeker 色板 + 新增 --seeker-navy/blue/sky
 - 复测：满墙真名（@张伟靖/@卿/@柯雷…）、灯箱联动 187/2094《怪天气》@纯黑的林桑、astro
   check/lint 0 错、揭幕状态机正常
 
+### 2026-11-17 · Agent Playbooks 首批落地（investigate / visual-parity）
+
+- 背景：研究 poteto（Lauren
+  Tan）的 pstack/Dune 方法论（pstack=开源 agent 工作流插件，22 playbooks +
+  skills +
+  principles；Dune=未开源 Electron 内部框架，核心=feature 组织 + 依赖约束结构性可执行），结合全仓只读审计（12 路由/5
+  collections/7 条跨板块耦合边/ 生成器无 --check/ESLint 零边界规则）。结论：本仓 ③④⑤ 层（规则/评审/验证）已厚，①② 层（架构硬约束/静态分析）空白；playbook 是低风险第一步
+- 新增
+  `.agents/skills/investigate/SKILL.md`（任务调查：板块定位表 + 三工件对照 +
+  7 条耦合边影响面；硬不变量=调查记录前不改码）与
+  `.agents/skills/visual-parity/SKILL.md`（实机验收：视口×主题矩阵 + 分板块交互清单 + 浏览器坑清单 + 缺陷分级；硬不变量=agent 自证 ≠ 用户验收，固化 gallery-refine 教训）
+- 用户拍板：①判定底稿内嵌正文（不外置 references/）②首批只写两个，refactor
+  playbook 待架构改造启动再写（届时 eslint 边界规则已落地）③独立分支交付不碰 main
+- 格式照项目专属 skill 惯例（story-of-time-article 基准）；不动 skills-lock.json（本地 skill 不入 lock，已核实）；AGENTS.md
+  Project Layout 挂载一行、feat-050 登记
+- 分支 docs/agent-playbooks（worktree cd15），未合并，等用户验收
+- 后续 backlog（本批未动）：eslint
+  import 边界规则、生成器 --check、repo 级 reviewer/critic
+  agent 定义、AGENTS.md 与 DEVELOPMENT_STANDARDS.md 重写（多处失真已核实：路由 4→12、collections
+  2→5、/7th 零提及等）、activity-image-meta 生成脚本重建
+
 ### 《时间的故事》十一月篇上线（2026-11-30，分支 feat/story-of-time-2026-11，PR #53）
 
 - 内容源：微信推文（2026-11-30
