@@ -721,6 +721,8 @@ const jsonLd = JSON.stringify({
     /* 画质优先：源图仅 1080px，显示不放大超过源宽，避免拉伸发虚 */
     max-width: min(100%, 1080px);
     max-height: 80vh;
+    /* 通栏容器比源图宽时居中（否则横幅图贴左缘） */
+    margin-inline: auto;
   }
 
   .story-item--stack .item-label {
