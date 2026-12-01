@@ -10,13 +10,11 @@
 - 工程 backlog：ESLint import 边界规则、生成器
   `--check`、activity-image-meta 生成脚本重建、 `no-explicit-any`
   升级为 error、refactor playbook（架构改造启动时补写）
-- modern-web-guidance 扫描出 6 处优化点待办（存档
-  `docs/modern-web-scan-2026-12-01.json`）：① darkroom.ts 昵称弹层 keydown
-  Enter 缺 isComposing 检查（中文 IME 误触关闭弹层，P1 真 bug）②
-  ThemeToggle/周年页 3 处换主题不同步 `<meta name=color-scheme>`（P2 低成本）③
-  AnniversaryCard `.ac-body` max-height 过渡 →
-  interpolate-size（P3，需 @supports 回退）④ gallery.ts `slice().sort()` →
-  toSorted（P3，先确认是否纯构建期调用）
+- modern-web-guidance 扫描 6 处优化点处置：① IME
+  Enter（darkroom.ts）——第一期已修（2026-12-01，fix/modern-web-p1）；② meta
+  color-scheme——第二期 `fix/modern-web-p2` 待做；③④（interpolate-size /
+  toSorted）**已裁定不改**：前者非 Widely
+  available 且现状无缺陷（固定 7rem 内容 nowrap），后者所在模块双端运行、浏览器侧有兼容风险，语法糖不值得加 feature-detect
 
 ---
 
@@ -2899,3 +2897,18 @@ shadcn 变量名上直接换值为 Seeker 色板 + 新增 --seeker-navy/blue/sky
   `>-`，已无保留价值）经用户确认丢弃；未跟踪 .zcodeignore 保留不动；远端分支已删
 - 教训入库：给 ZCode 写 SKILL.md 描述一律用 `description: >`
   裸折叠，永不写裸多行（华为 5 个缺席技能同病，待用户点头再修）
+
+### 2026-12-01 · modern-web 优化第一期：IME bug 与细节加固（fix/modern-web-p1，PR 待验收）
+
+- 修复 ①（扫描 P1 真 bug）：darkroom.ts 昵称弹层 keydown 加
+  `isComposing || keyCode === 229`
+  双重门——中文输入法选词确认不再误关弹层（Safari
+  compositionend 先于确认 Enter 派发的怪癖，按 guide 建议成对检查）
+- 顺带加固（人工核查发现，非扫描命中）：ThemeToggle
+  aria-label 改中文（站点 lang=zh-CN）；3 处 `transition: all`
+  改写明具体属性；Layout 主题脚本的 localStorage 读写包 try/catch（无痕模式等存储被禁场景不再中断首屏脚本）
+- 7th HERO 取最宽横幅：整组 filter+sort 只取 [0] 改为一次遍历（纯构建期零风险）
+- 验证：init.sh 全绿（基线与改后各一次）；legacy-scan 复扫 6→5（IME 命中消失，余 5 处均为已裁定不改或第二期范围）；浏览器实机 5/5 过——组词态 Enter 与 keyCode
+  229 弹层保持开启、普通 Enter /
+  Escape 正常关闭、重开正常（合成 KeyboardEvent 派发，dev 4321 实机）
+- 工具命中裁定存档：③④ 不改（原因见未完成事项）；本期另确认 React 全家桶零使用、三份灯箱代码重复——React 移除排第三期，灯箱统一单独排期（用户裁定）

@@ -3,7 +3,7 @@
 ---
 
 <div class="theme-toggle">
-  <button aria-label="Toggle theme" class="theme-toggle-btn" id="theme-toggle">
+  <button aria-label="切换深浅主题" class="theme-toggle-btn" id="theme-toggle">
     <svg
       class="sun-icon"
       fill="none"
@@ -55,7 +55,10 @@
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
     cursor: pointer;
-    transition: all 0.3s ease;
+    transition:
+      border-color 0.3s ease,
+      color 0.3s ease,
+      background-color 0.3s ease;
     color: var(--nav-fg);
   }
 
@@ -73,14 +76,18 @@
     position: absolute;
     opacity: 1;
     transform: rotate(0deg) scale(1);
-    transition: all 0.3s ease;
+    transition:
+      opacity 0.3s ease,
+      transform 0.3s ease;
   }
 
   .moon-icon {
     position: absolute;
     opacity: 0;
     transform: rotate(-90deg) scale(0);
-    transition: all 0.3s ease;
+    transition:
+      opacity 0.3s ease,
+      transform 0.3s ease;
   }
 
   /* Dark mode styles：切换图标显示 */
