@@ -1,0 +1,148 @@
+{
+  "targetDir": "src",
+  "totalFindings": 6,
+  "guides": [
+    {
+      "guideId": "animate-to-intrinsic-sizes",
+      "retrieveCommand": "npx modern-web-guidance retrieve animate-to-intrinsic-sizes",
+      "count": 1,
+      "rules": [
+        {
+          "ruleId": "animate-to-intrinsic-sizes",
+          "summary": "CSS transition on max-height simulates intrinsic size animation; modernize with interpolate-size: allow-keywords or calc-size().",
+          "verifierRubric": {
+            "keepWhen": [
+              "The CSS rule animates or transitions max-height (or transitions all alongside a max-height declaration) to simulate accordion, dropdown, drawer, or modal expansion/collapse.",
+              "The element uses max-height as a proxy for natural content height because pure height cannot transition to auto without interpolate-size."
+            ],
+            "dropWhen": [
+              "The container is a scrollable panel with overflow: scroll or overflow: auto where max-height defines a legitimate scrolling boundary.",
+              "The stylesheet already specifies interpolate-size: allow-keywords or uses calc-size().",
+              "The transition property is none or explicitly excludes height/max-height.",
+              "The max-height property is none or an unconstrained reset."
+            ]
+          },
+          "count": 1,
+          "findings": [
+            {
+              "file": "components/anniversary/AnniversaryCard.astro",
+              "line": 167,
+              "message": "CSS rule transitions max-height to animate dimensions; use interpolate-size: allow-keywords and animate height or block-size directly (keeping max-height fallback for cross-browser support).",
+              "lineContent": ".ac-body {"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "guideId": "dark-mode-toggle",
+      "retrieveCommand": "npx modern-web-guidance retrieve dark-mode-toggle",
+      "count": 3,
+      "rules": [
+        {
+          "ruleId": "dark-mode-toggle",
+          "summary": "Dark mode toggles that persist theme overrides in localStorage and toggle root .dark classes or data-theme attributes should update <meta name=\"color-scheme\"> (\"light dark\", \"light\", \"dark\") paired with CSS color-scheme and light-dark().",
+          "verifierRubric": {
+            "keepWhen": [
+              "JavaScript implements a user-facing dark/light theme override stored in localStorage and applies it by toggling a .dark/.dark-theme class or data-theme attribute on documentElement/body without updating <meta name=\"color-scheme\">."
+            ],
+            "dropWhen": [
+              "The code already updates <meta name=\"color-scheme\"> content (\"light dark\", \"light\", \"dark\").",
+              "The code only reads matchMedia(\"(prefers-color-scheme: dark)\") without a user toggle or localStorage override (covered by dark-mode).",
+              "The code switches multi-brand or syntax-editor color palettes (e.g. Monaco/Ace editor themes) rather than light/dark page color scheme."
+            ]
+          },
+          "count": 3,
+          "findings": [
+            {
+              "file": "components/anniversary/AnniversaryHeader.astro",
+              "line": 139,
+              "message": "Dark mode toggle persists theme state in localStorage and sets dataset.theme on the root element without updating <meta name=\"color-scheme\">; synchronize <meta name=\"color-scheme\"> with CSS color-scheme and light-dark().",
+              "lineContent": "document.documentElement.dataset.theme = next;"
+            },
+            {
+              "file": "components/ThemeToggle.astro",
+              "line": 111,
+              "message": "Dark mode toggle persists theme state in localStorage and toggles a root .dark class or data-theme attribute without updating <meta name=\"color-scheme\">; synchronize <meta name=\"color-scheme\"> with CSS color-scheme and light-dark().",
+              "lineContent": "html.classList.add('dark');"
+            },
+            {
+              "file": "pages/7th/index.astro",
+              "line": 35,
+              "message": "Dark mode toggle persists theme state in localStorage and sets dataset.theme on the root element without updating <meta name=\"color-scheme\">; synchronize <meta name=\"color-scheme\"> with CSS color-scheme and light-dark().",
+              "lineContent": "document.documentElement.dataset.theme ="
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "guideId": "ime-safe-enter-submit",
+      "retrieveCommand": "npx modern-web-guidance retrieve ime-safe-enter-submit",
+      "count": 1,
+      "rules": [
+        {
+          "ruleId": "ime-safe-enter-submit",
+          "summary": "Flag keydown event listeners on inputs or textareas intercepting Enter (event.key or event.code \"Enter\") to submit forms, send messages, or trigger actions without checking event.isComposing or event.keyCode === 229, breaking IME input in CJK languages.",
+          "verifierRubric": {
+            "keepWhen": [
+              "Keydown event listeners on inputs or textareas checking event.key === \"Enter\" or event.code === \"Enter\" to trigger submission, search, or message sending without checking event.isComposing or event.keyCode === 229.",
+              "Custom enter-to-submit implementations intercepting Enter to call form.submit(), form.requestSubmit(), or trigger a click on a submit button without IME composition gating."
+            ],
+            "dropWhen": [
+              "Keyup or keypress event listeners (composition has already ended by keyup).",
+              "Handlers that check event.isComposing or event.keyCode === 229.",
+              "Handlers that detect Enter only through event.keyCode === 13 or event.which === 13 (the keydown that confirms an IME composition reports keyCode 229, so these never fire mid-composition).",
+              "Handlers strictly requiring modifier keys (Ctrl+Enter or Cmd+Enter) where IME character selection is not triggered.",
+              "Native form submit events or standard inputs inside a form with no custom Enter keydown listener (native Enter submission handles IME automatically).",
+              "Global document-level hotkeys, non-text UI widgets (buttons, menus, tabs, treeviews, dropdowns, modals, media players), or rich-text/code editor newline/indentation handlers rather than text-input submission."
+            ]
+          },
+          "count": 1,
+          "findings": [
+            {
+              "file": "lib/watermark/darkroom.ts",
+              "line": 536,
+              "message": "Keydown Enter listener triggers submission/action without checking event.isComposing or event.keyCode === 229 for IME composition safety",
+              "lineContent": "if (e.key === 'Enter' || e.key === 'Escape') {"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "guideId": "js",
+      "retrieveCommand": "npx modern-web-guidance retrieve js",
+      "count": 1,
+      "rules": [
+        {
+          "ruleId": "js/copying-array-methods",
+          "summary": "Replace shallow-copy array sorting, reversing, and reverse search with toSorted(), toReversed(), findLast(), and findLastIndex().",
+          "verifierRubric": {
+            "keepWhen": [
+              "Array (or TypedArray via .slice()) copied via [...arr], arr.slice(), arr.slice(0), or arr.concat()."
+            ],
+            "dropWhen": [
+              "Spread [...x] on non-Array iterable (Set, Map, NodeList, HTMLCollection, DOMTokenList, FileList, arguments, string).",
+              "Sparse holes (slice preserves holes; toSorted fills undefined), callback index/array args for findLast/findLastIndex (does not apply to toReversed() or toSorted()), or un-inverted findIndex.",
+              "Visible project configuration in snippet targets pre-ES2023 (explicit engines.node < 20 or tsconfig lib/target older than ES2023; do not drop code merely because it uses var, ES5 syntax, or sits in a library/vendor file) or feature guards/polyfills."
+            ]
+          },
+          "count": 1,
+          "findings": [
+            {
+              "file": "data/gallery.ts",
+              "line": 398,
+              "message": "Use activityImages.toSorted((a, b) => {\n    const va = activityOrderKey.get(a.src) ?? 0;\n    const vb = activityOrderKey.get(b.src) ?? 0;\n    if (va !== vb) {\n      return vb - va;\n    }\n    return byFile(a.src, b.src);\n  }) instead of copying before .sort().",
+              "lineContent": "const acts = activityImages.slice().sort((a, b) => {"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "activeRuleCount": 52,
+  "activeGuideCount": 38,
+  "scannedFileCount": 69,
+  "note": "Checked 38 guides (52 deterministic rules; ~20% of the guidance corpus). Finding 6 items here only reflects deterministic legacy patterns; use 'search <topic>' for the rest of the catalog."
+}
