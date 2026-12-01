@@ -110,7 +110,7 @@ Collection md → 生产构建验证 → 用户验收 → PR 合并。
 `gh pr merge --merge --delete-branch`
 → 切回 main 拉取同步。PR 创建与合并在用户一句确认后连续完成，不再中途停顿。
 
-合并后提醒：更新 feature_list.json / progress.md 属于会话收尾职责。
+合并后提醒：在 progress.md 末尾追加记录属于会话收尾职责。
 
 ## 新模板流程
 

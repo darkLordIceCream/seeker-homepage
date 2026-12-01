@@ -118,62 +118,8 @@ git commit -m "📝 docs: 更新 README 文档"
 
 ## 📁 项目结构
 
-```
-seeker-homepage/
-├── public/                 # 静态资源
-│   └── favicon.svg        # 网站图标
-├── src/
-│   ├── assets/            # 图片资源（大文件走 Cloudflare R2）
-│   │   └── images/        # 图片资源
-│   ├── components/        # Astro 和 React 组件
-│   │   ├── ui/            # shadcn/ui 组件
-│   │   ├── home/          # 首页区块组件
-│   │   │   ├── WorksSection.astro   # 画廊：35mm 胶片带（自动轮播）
-│   │   │   ├── ActsSection.astro    # 活动：拍立得照片堆
-│   │   │   ├── AboutSection.astro   # 小组介绍（左文右图）
-│   │   │   └── PageProgress.astro   # 右侧进度圆点（水滴动效）
-│   │   ├── Banner.astro   # 视频横幅组件
-│   │   ├── Navigation.astro # 导航栏（玻璃态 + scrollspy）
-│   │   ├── Footer.astro   # 页脚
-│   │   ├── ThemeToggle.astro # 主题切换器
-│   │   ├── SEOHead.astro  # SEO 元数据
-│   │   ├── TeamHero.astro # 团队页面 Hero
-│   │   ├── MemberCard.astro # 成员卡片
-│   │   └── MemberSocial.astro # 社交链接
-│   ├── content/           # Content Collections
-│   │   ├── members/       # 成员 Markdown 文件
-│   │   └── welfare/       # 公益项目文章（Markdown）
-│   ├── layouts/           # 页面布局
-│   │   └── Layout.astro   # 根布局
-│   ├── pages/             # 页面文件
-│   │   ├── index.astro    # 首页（整屏滚动：Hero→画廊→活动→介绍）
-│   │   ├── team.astro     # 团队页面
-│   │   ├── welfare/       # 公益板块：项目页 + 画册式文章页
-│   │   └── under-construction.astro # 施工中占位页面
-│   ├── styles/            # 样式文件
-│   │   └── global.css     # 全局样式 + shadcn 主题（Catppuccin Latte/Mocha）
-│   └── lib/               # 工具函数
-│       └── utils.ts       # cn() 工具函数
-├── .agents/               # Agent 技能 (Matt Pocock)
-├── .husky/                # Git hooks
-├── .vscode/               # VS Code 配置
-├── AGENTS.md              # Agent 工作手册
-├── DEVELOPMENT_STANDARDS.md # 开发规范
-├── feature_list.json      # 功能状态追踪
-├── progress.md            # 会话连续性日志
-├── session-handoff.md     # 会话交接文档
-├── init.sh                # 验证脚本
-├── .czrc                  # Commitizen 配置
-├── .lintstagedrc.json     # lint-staged 配置
-├── .prettierrc.mjs        # Prettier 配置
-├── .nvmrc                 # Node.js 版本
-├── components.json        # shadcn/ui 配置
-├── commitlint.config.js   # Commitlint 配置
-├── eslint.config.js       # ESLint 配置
-├── tsconfig.json          # TypeScript 配置
-├── astro.config.mjs       # Astro 配置
-└── package.json           # 包配置
-```
+完整的项目地图（路由、板块、生成数据管线）以 [`AGENTS.md`](./AGENTS.md)
+为唯一出处，此处不再复制。
 
 ## 🎨 样式系统
 
@@ -210,11 +156,11 @@ seeker-homepage/
 
 本项目包含用于可靠 AI 辅助开发的 harness：
 
-- **AGENTS.md** - Agent 工作手册，含启动流程
-- **feature_list.json** - 功能状态追踪器
-- **progress.md** - 会话连续性日志
-- **session-handoff.md** - 会话交接文档
-- **init.sh** - 验证脚本
+- **AGENTS.md** - Agent 工作手册：项目地图、工程约束、工作流程
+- **progress.md** - 决策与进度日志（追加式，新会话读末尾）
+- **init.sh** - 环境初始化与验证基线
+- **.agents/skills/** - 项目专属 playbook（investigate / visual-parity /
+  story-of-time-article / welfare-article / layout-analyzer）
 
 在启动任何 agent 会话前运行 `./init.sh` 验证环境健康状态。
 
@@ -245,20 +191,12 @@ Cloudflare Pages 限制单文件最大 25 MiB。大文件（视频、高清图�
 - **公开 URL**: `https://pub-4a7b0e2f651540e19220929f5d72b9b6.r2.dev`
 - **免费额度**: 10 GB 存储 + 1000 万次读取/月 + 免费出口带宽
 
-### 支持的平台
-
-- Vercel
-- Netlify
-- GitHub Pages
-- Cloudflare Pages
-
 ## 🤝 贡献指南
 
-1. Fork 本项目
-2. 创建功能分支: `git checkout -b feature/amazing-feature`
-3. 提交更改: `pnpm commit`
-4. 推送分支: `git push origin feature/amazing-feature`
-5. 提交 Pull Request
+1. 从 `main` 创建分支: `git checkout -b feat/amazing-feature`
+2. 提交更改: `pnpm commit`
+3. 推送分支: `git push origin feat/amazing-feature`
+4. 提交 Pull Request
 
 ### 开发规范
 
