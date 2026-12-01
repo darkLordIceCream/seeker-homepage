@@ -2881,3 +2881,14 @@ shadcn 变量名上直接换值为 Seeker 色板 + 新增 --seeker-navy/blue/sky
 - 用户裁决：判定底稿内嵌 playbook 正文；仓库只留 5 个技能；refactor
   playbook 待架构改造启动再写；features/ 物理迁移未启动（若做，welfare 试点、gallery 最后）
 - 合并前置门槛：新会话实测用户级技能发现情况（仓库此前 50 技能只列 9 个可用，原因未查明）——实测通过才合并
+
+### 2026-12-01 · harness 转换合并上线（PR #54，分支 docs/agent-playbooks）
+
+- 转换批次（见上条）过合并前置门槛后合入 main：技能发现实测通过——描述写法修复后，tdd
+  / qa / code-review /
+  ui-ux-pro-max 等 41 个迁出副本全部从 ~/.agents/skills 浮出（根因=扫描器不认裸多行/`|`/`>-`
+  描述，只认裸 `>`、单行、引号；已记录）
+- 合并前置处置：主工作区未提交的 ui-ux-pro-max/SKILL.md 本地改动（同一修复的旧版
+  `>-`，已无保留价值）经用户确认丢弃；未跟踪 .zcodeignore 保留不动；远端分支已删
+- 教训入库：给 ZCode 写 SKILL.md 描述一律用 `description: >`
+  裸折叠，永不写裸多行（华为 5 个缺席技能同病，待用户点头再修）
