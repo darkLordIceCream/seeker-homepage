@@ -534,12 +534,19 @@ export function initDarkroom(): void {
 
   popInput.addEventListener('keydown', e => {
     // 中文输入法组词中的 Enter / Escape 是选字确认与取消候选，不关弹层。
-    // isComposing 之外再查 keyCode 229：Safari 的 compositionend 先于确认
-    // Enter 派发（WebKit bug 165004），届时 isComposing 已被重置
-    if (e.isComposing || e.keyCode === 229) {
+    // keyCode 229 只在 Enter 分支内补查：移动端虚拟键盘普通字符输入也可能报
+    // 229，嵌套才对这类键盘安全；229 单查是为 Safari 的 compositionend 先于
+    // 确认 Enter 派发（WebKit bug 165004），届时 isComposing 已被重置
+    if (e.isComposing) {
       return;
     }
-    if (e.key === 'Enter' || e.key === 'Escape') {
+    if (e.key === 'Enter') {
+      if (e.keyCode === 229) {
+        return;
+      }
+      hidePop();
+      requestRender();
+    } else if (e.key === 'Escape') {
       hidePop();
       requestRender();
     }
