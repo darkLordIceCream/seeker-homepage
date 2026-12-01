@@ -131,6 +131,10 @@ schema 在
 10. **深色模式**：主题走 `styles/global.css` 的 CSS 变量（Catppuccin Latte /
     Mocha）+ ThemeToggle，不硬编码单主题色
 11. **ui 组件**：shadcn/ui（New York / zinc / lucide）按惯例添加，不手写等价物
+12. **浏览器支持与现代化**：Baseline Widely available 的特性直接用；Newly
+    Available 允许用但必须渐进增强（feature-detect + 回退代码 ≤20 行、零依赖），不引入 polyfill。HTML/CSS/客户端 JS 任务动手前先查
+    `npx -y modern-web-guidance@latest search "<2-5 词英文查询>"`（指南技能装在用户级）；怀疑存量写法过时用
+    `legacy-scan` 复查
 
 ## 验证命令
 

@@ -10,6 +10,13 @@
 - 工程 backlog：ESLint import 边界规则、生成器
   `--check`、activity-image-meta 生成脚本重建、 `no-explicit-any`
   升级为 error、refactor playbook（架构改造启动时补写）
+- modern-web-guidance 扫描出 6 处优化点待办（存档
+  `docs/modern-web-scan-2026-12-01.json`）：① darkroom.ts 昵称弹层 keydown
+  Enter 缺 isComposing 检查（中文 IME 误触关闭弹层，P1 真 bug）②
+  ThemeToggle/周年页 3 处换主题不同步 `<meta name=color-scheme>`（P2 低成本）③
+  AnniversaryCard `.ac-body` max-height 过渡 →
+  interpolate-size（P3，需 @supports 回退）④ gallery.ts `slice().sort()` →
+  toSorted（P3，先确认是否纯构建期调用）
 
 ---
 
