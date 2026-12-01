@@ -155,7 +155,7 @@ description: >
 - 流程：内容全部就绪 → 推 release 分支 + 开 PR（**保持开放不手动合并**）→把确定的发布时间写进
   `release/publish-time.txt`（单独小提交）→ 到点自动合并上线
 - 内容 PR 的 pubDate 填发布时间；时间未定时 publish-time.txt 用过去时间占位（workflow 空转，不会误发）
-- 收尾职责：更新 feature_list.json（feat-018 证据的期数总数）与 progress.md
+- 收尾职责：在 progress.md 末尾追加记录（期数总数与验证证据）
 
 ## 并行会话注意事项
 
