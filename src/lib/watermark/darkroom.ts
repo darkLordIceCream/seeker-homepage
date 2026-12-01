@@ -29,7 +29,6 @@ import {
 } from './template';
 
 export function initDarkroom(): void {
-
   const MIN_SCALE = 1;
   const MAX_SCALE = 4;
   const ZOOM_STEP = 1.25;
@@ -78,7 +77,7 @@ export function initDarkroom(): void {
   const popCount = required('wm-pop-count', HTMLElement);
   const tplButtons = Array.from(
     document.querySelectorAll<HTMLButtonElement>('.dr-format[data-template-id]'),
-);
+  );
 
   let currentTemplate: WatermarkTemplate = DEFAULT_WATERMARK_TEMPLATE;
   let templateBitmap: ImageBitmap | null = null;
@@ -87,7 +86,10 @@ export function initDarkroom(): void {
   const qrCache = new Map<string, ImageBitmap>();
   let showQr = true;
   /** 动态画布尺寸（模板参考系）：照片上传后按比例重推导 */
-  const canvasDims: CanvasSize = { w: DEFAULT_WATERMARK_TEMPLATE.width, h: DEFAULT_WATERMARK_TEMPLATE.height };
+  const canvasDims: CanvasSize = {
+    w: DEFAULT_WATERMARK_TEMPLATE.width,
+    h: DEFAULT_WATERMARK_TEMPLATE.height,
+  };
   /** 水印帧平移（-1..1，相对可动范围的居中偏移）；横版 y 轴、竖版 x 轴 */
   const framePan = { v: 0 };
   let photo: LoadedPhoto | null = null;
@@ -170,10 +172,7 @@ export function initDarkroom(): void {
       }
       const cssWidth = canvas.clientWidth || stage.clientWidth || 360;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const scale = Math.max(
-        Math.min((cssWidth * dpr) / canvasDims.w, 1600 / canvasDims.w),
-        0.2,
-    );
+      const scale = Math.max(Math.min((cssWidth * dpr) / canvasDims.w, 1600 / canvasDims.w), 0.2);
       const fl = frameLayout();
       renderComposition(canvas, {
         template: currentTemplate,
@@ -190,9 +189,7 @@ export function initDarkroom(): void {
   }
 
   const normalize = (t: PhotoTransform): PhotoTransform =>
-    photo
-      ? clampTransform({ canvas: { ...canvasDims }, photo, transform: t })
-      : t;
+    photo ? clampTransform({ canvas: { ...canvasDims }, photo, transform: t }) : t;
 
   function syncTplButtons(): void {
     for (const btn of tplButtons) {
@@ -299,7 +296,10 @@ export function initDarkroom(): void {
   qrToggle?.addEventListener('click', () => {
     showQr = !showQr;
     qrToggle.setAttribute('aria-pressed', String(!showQr));
-    qrToggle.setAttribute('aria-label', showQr ? '隐藏二维码与公众号信息' : '显示二维码与公众号信息');
+    qrToggle.setAttribute(
+      'aria-label',
+      showQr ? '隐藏二维码与公众号信息' : '显示二维码与公众号信息',
+    );
     qrToggle.title = showQr ? '隐藏二维码与公众号信息' : '显示二维码与公众号信息';
     qrToggle.textContent = showQr ? '＠' : '－';
     requestRender();
@@ -358,14 +358,14 @@ export function initDarkroom(): void {
       playDeveloping();
       setStatus(
         `已识别为${loaded.width >= loaded.height ? '横图' : '竖图'}，自动套用${currentTemplate.name.split('·').pop()?.trim() ?? ''}版式`,
-    );
+      );
     } catch (error) {
       setStatus(
         error instanceof PhotoDecodeError
           ? '这张照片无法在浏览器中解码，请改用 JPG / PNG 格式（iPhone 可在「设置 → 相机 → 格式」选「兼容性最佳」后重新保存）。'
           : '照片读取失败，请重试。',
         true,
-    );
+      );
     }
   }
 
@@ -492,7 +492,7 @@ export function initDarkroom(): void {
     const estWidth = Math.min(
       n.maxWidth,
       n.fontSize * 0.72 * 6 + n.letterSpacing * 5 + n.fontSize * 1.2,
-  );
+    );
     nickHit.style.left = `${((n.x - estWidth / 2 - 14) / currentTemplate.width) * 100}%`;
     nickHit.style.top = `${((n.y - n.fontSize * 1.5 - 10) / currentTemplate.height) * 100}%`;
     nickHit.style.width = `${((estWidth + 28) / currentTemplate.width) * 100}%`;
@@ -533,6 +533,12 @@ export function initDarkroom(): void {
   });
 
   popInput.addEventListener('keydown', e => {
+    // 中文输入法组词中的 Enter / Escape 是选字确认与取消候选，不关弹层。
+    // isComposing 之外再查 keyCode 229：Safari 的 compositionend 先于确认
+    // Enter 派发（WebKit bug 165004），届时 isComposing 已被重置
+    if (e.isComposing || e.keyCode === 229) {
+      return;
+    }
     if (e.key === 'Enter' || e.key === 'Escape') {
       hidePop();
       requestRender();
@@ -724,9 +730,7 @@ export function initDarkroom(): void {
       setStatus('请先选择一个地区。', true);
       return;
     }
-    window.dispatchEvent(
-      new CustomEvent('anniv-you-are-here', { detail: { lngLat, name } }),
-    );
+    window.dispatchEvent(new CustomEvent('anniv-you-are-here', { detail: { lngLat, name } }));
     if (locDone) {
       locDone.hidden = false;
     }

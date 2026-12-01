@@ -17,11 +17,19 @@ import ProjectsShowcase from '../../components/anniversary/ProjectsShowcase.astr
 import SharedRoad from '../../components/anniversary/SharedRoad.astro';
 import PosterSlideshow from '../../components/anniversary/PosterSlideshow.astro';
 import WatermarkGenerator from '../../components/watermark/WatermarkGenerator.astro';
-import { GALLERY_POOL } from '@/data/gallery';
+import { GALLERY_POOL, type GalleryImage } from '@/data/gallery';
 
-// HERO 首帧摄影作品：取成员收集池中最宽的横幅（全幅背景，构建期确定）
-const heroCandidates = [...GALLERY_POOL].filter(i => i.w > i.h).sort((a, b) => b.w - a.w);
-const heroPick = heroCandidates[0];
+// HERO 首帧摄影作品：取成员收集池中最宽的横幅（全幅背景，构建期确定）——
+// 只需最大值，一次遍历即可，不整组排序
+let heroPick: GalleryImage | undefined;
+for (const img of GALLERY_POOL) {
+  if (img.w <= img.h) {
+    continue;
+  }
+  if (!heroPick || img.w > heroPick.w) {
+    heroPick = img;
+  }
+}
 const heroPhoto = heroPick ? { url: heroPick.src, w: heroPick.w, h: heroPick.h } : null;
 ---
 
