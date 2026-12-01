@@ -1,13 +1,29 @@
-# Session Progress Log
+# 项目进度与决策日志
 
-## Current State
+追加式日志：每个会话收尾在**文件末尾**追加一条记录，新会话只读末尾几条。要查某个设计为什么是这样，grep 板块名或「用户裁决」。
+
+记录格式：`### YYYY-MM-DD · 主题（分支）`，正文写三件事——做了什么、怎么验证的、用户裁决与遗留。
+
+## 未完成事项（2026-12-01 盘点，完成即删）
+
+- 加入小组入口（原 feat-019）：引导页或联系方式展示未完成，联系方式素材待用户提供
+- 工程 backlog：ESLint import 边界规则、生成器
+  `--check`、activity-image-meta 生成脚本重建、 `no-explicit-any`
+  升级为 error、refactor playbook（架构改造启动时补写）
+
+---
+
+<details>
+<summary>旧状态板存档（2026-10-16 冻结，内容已过时）</summary>
+
+### Current State
 
 **Last Updated:** 2026-10-16 **Branch:** fix/mobile-stack-cards **Active
 Feature:**
 移动端堆叠卡片微重叠优化（首页活动区 + 公益主页——标题不再被遮挡，堆叠隐喻保留），init.sh 全绿 +
 390/1280 双端截图验证通过，本地提交待合并
 
-## Status
+### Status
 
 ### What's Done
 
@@ -104,7 +120,7 @@ Feature:**
 3. feat-018: 小组活动页面（首页 #activities 目前是摘要卡）
 4. feat-019: 加入小组入口（#join 联系方式目前是占位）
 
-## Blockers / Risks
+### Blockers / Risks
 
 - [ ] #join 联系方式为占位内容，待用户提供真实素材
 - [ ] optional: 「一次手势严格一屏」JS 滚动方案未做（当前 CSS
@@ -112,7 +128,7 @@ Feature:**
 - [ ] Google
       Fonts（Archivo）走 CDN，国内访问速度一般；数字/拉丁字符量小，影响可控
 
-## Decisions Made
+### Decisions Made
 
 - **CSS scroll-snap 而非 JS fullpage**: 用户拍板；无 JS 可用、保留原生滚动
 - **Snap 作用域**: html:has(.snap-scroll) 限定首页，/team 等页面正常滚动
@@ -125,7 +141,7 @@ Feature:**
 - **历史决策**（保留）: Cloudflare
   Pages 部署；R2 存大文件；占位链接统一 /under-construction
 
-## Files Modified（本会话）
+### Files Modified（本会话）
 
 - `package.json` / `pnpm-lock.yaml` - 依赖更新
 - `eslint.config.js` - 忽略 .agents/**
@@ -145,7 +161,7 @@ Feature:**
 - `feature_list.json` - 新增 feat-020
 - `progress.md` - 本文件
 
-## Evidence of Completion（本会话）
+### Evidence of Completion（本会话）
 
 - [x] ./init.sh 通过：pnpm install / type-check（0 errors）/ lint（0 errors 0
       warnings）/ build（3 pages）
@@ -158,12 +174,14 @@ Feature:**
       800px 高视口下 #activities 超一屏标题被顶出 → 压缩节奏 +
       max-height:880px 隐藏卡片标签行
 
-## Notes for Next Session
+### Notes for Next Session
 
 - 当前在 main 分支，PR #10 已合并；feat-016~019 可基于新首页结构继续开发
 - 后续功能（feat-016~019）可基于首页区块的卡片语言继续开发
 - #join 联系方式占位内容待用户提供
 - 参考 DEVELOPMENT_STANDARDS.md 遵循开发规范
+
+</details>
 
 ---
 
@@ -2843,3 +2861,23 @@ shadcn 变量名上直接换值为 Seeker 色板 + 新增 --seeker-navy/blue/sky
 - 流程偏差说明：本次提交因 shell
   cwd 重置直接落在 main 并推送（绕过 PR）；改动为用户已批准的画质修复且生产验证通过，未回退重走 PR
 - 生产验证：/activities/story-of-time-2026-11/ 28 个 jpg 引用、webp 0 残留
+
+### 2026-11-05 · 画廊精修自动化被否决删除（补记于 2026-12-01，当时未留日志）
+
+- feat/gallery-refine 分支（丝带呼吸五轮精修，9 提交，GalleryArtCritic 评分轨迹 6.6→9.0、verdict=stop）+
+  worktree + 4324 dev
+  server 全部清除；未推送过远程，不可恢复；精修 cron 已暂停。生产 main 的丝带呼吸（PR
+  #48）未受影响
+- 用户原话「这个分支我不满意，删掉吧」——五轮精修、评审 9.0 分、工程验证全过，最终裁决仍是删
+- 教训（已固化进 visual-parity
+  playbook 硬不变量）：自动化评审能抓工程缺陷，抓不住用户对整体效果的审美否决权；用户明示验收前一切评分都是中间态
+
+### 2026-12-01 · harness 按 poteto 方法转换（分支 docs/agent-playbooks）
+
+- AGENTS.md 整体重写为项目结构唯一出处（路由/板块地图 + 生成数据管线 + 工程约束 + 四件套工件）；DEVELOPMENT_STANDARDS.md 并入后删除；feature_list.json 退役归档 docs/archive/feature-list-2026-11.md；session-handoff.md 删除；本文件头换追加式指针、旧状态板折叠存档；README 中英两份结构树收敛
+- 45 个第三方技能（38 mattpocock + 7
+  claudekit）迁出仓库至 ~/.agents/skills/，仓库只留 5 个项目专属 playbook；ui-ux-pro-max 副本 11 处路径改写为用户级（design/brand/slides/banner-design 副本 74 处原指向 ~/.claude/skills 的死路径一并修复）
+- investigate/visual-parity 修订：结构定位表与行号/计数删除（改指 AGENTS.md 地图，单一出处）、coupling 表改「引用方→引用了什么」、gallery-refine 教训日期勘误（11-05 非 11-06）并补记
+- 用户裁决：判定底稿内嵌 playbook 正文；仓库只留 5 个技能；refactor
+  playbook 待架构改造启动再写；features/ 物理迁移未启动（若做，welfare 试点、gallery 最后）
+- 合并前置门槛：新会话实测用户级技能发现情况（仓库此前 50 技能只列 9 个可用，原因未查明）——实测通过才合并

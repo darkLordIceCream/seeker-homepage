@@ -1,3 +1,9 @@
+# feature_list.json 归档（2026-12-01 退役）
+
+> 功能状态追踪器退役：49/50 条 done，历史台账职能由 progress.md 承担。此后进度记录一律写 progress.md
+> **末尾**。原文如下：
+
+```json
 {
   "features": [
     {
@@ -44,7 +50,13 @@
       "id": "feat-006",
       "name": "依赖升级到 Astro 7",
       "description": "从 Astro 5.x 升级到 7.x，包括 TypeScript 6、ESLint 10 等所有依赖",
-      "dependencies": ["feat-001", "feat-002", "feat-003", "feat-004", "feat-005"],
+      "dependencies": [
+        "feat-001",
+        "feat-002",
+        "feat-003",
+        "feat-004",
+        "feat-005"
+      ],
       "status": "done",
       "evidence": "pnpm build/type-check/lint 通过，浏览器验证渲染正常"
     },
@@ -399,3 +411,4 @@
     }
   ]
 }
+```

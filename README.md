@@ -118,62 +118,9 @@ Complete VS Code configuration included:
 
 ## 📁 Project Structure
 
-```
-seeker-homepage/
-├── public/                 # Static assets
-│   └── favicon.svg        # Site favicon
-├── src/
-│   ├── assets/            # Image assets (large media lives in Cloudflare R2)
-│   │   └── images/        # Image assets
-│   ├── components/        # Astro & React components
-│   │   ├── ui/            # shadcn/ui components
-│   │   ├── home/          # Homepage section components
-│   │   │   ├── WorksSection.astro   # Gallery: 35mm film strip (auto-play)
-│   │   │   ├── ActsSection.astro    # Activities: polaroid photo stack
-│   │   │   ├── AboutSection.astro   # Group intro (text + photo)
-│   │   │   └── PageProgress.astro   # Progress dots (water-drop motion)
-│   │   ├── Banner.astro   # Video banner component
-│   │   ├── Navigation.astro # Navigation bar (glass state + scrollspy)
-│   │   ├── Footer.astro   # Site footer
-│   │   ├── ThemeToggle.astro # Theme switcher
-│   │   ├── SEOHead.astro  # SEO meta tags
-│   │   ├── TeamHero.astro # Team page hero
-│   │   ├── MemberCard.astro # Member card
-│   │   └── MemberSocial.astro # Social links
-│   ├── content/           # Content Collections
-│   │   ├── members/       # Member markdown files
-│   │   └── welfare/       # Charity project articles (Markdown)
-│   ├── layouts/           # Page layouts
-│   │   └── Layout.astro   # Root layout
-│   ├── pages/             # Page files
-│   │   ├── index.astro    # Homepage (fullpage scroll: Hero→Gallery→Acts→About)
-│   │   ├── team.astro     # Team page
-│   │   ├── welfare/       # Charity section: project page + editorial articles
-│   │   └── under-construction.astro # Under construction placeholder
-│   ├── styles/            # Style files
-│   │   └── global.css     # Global styles + shadcn theme (Catppuccin Latte/Mocha)
-│   └── lib/               # Utility functions
-│       └── utils.ts       # cn() utility
-├── .agents/               # Agent skills (Matt Pocock)
-├── .husky/                # Git hooks
-├── .vscode/               # VS Code configuration
-├── AGENTS.md              # Agent working manual
-├── DEVELOPMENT_STANDARDS.md # Development standards
-├── feature_list.json      # Feature state tracker
-├── progress.md            # Session continuity log
-├── session-handoff.md     # Session handoff document
-├── init.sh                # Verification script
-├── .czrc                  # Commitizen configuration
-├── .lintstagedrc.json     # lint-staged configuration
-├── .prettierrc.mjs        # Prettier configuration
-├── .nvmrc                 # Node.js version
-├── components.json        # shadcn/ui configuration
-├── commitlint.config.js   # Commitlint configuration
-├── eslint.config.js       # ESLint configuration
-├── tsconfig.json          # TypeScript configuration
-├── astro.config.mjs       # Astro configuration
-└── package.json           # Package configuration
-```
+The full project map — routes, feature sections, generated-data pipelines —
+lives in [`AGENTS.md`](./AGENTS.md) as the single source of truth. This README
+no longer duplicates it.
 
 ## 🎨 Style System
 
@@ -210,11 +157,13 @@ Using shadcn/ui (New York style, Zinc base) for:
 
 This project includes a harness for reliable AI-assisted development:
 
-- **AGENTS.md** - Agent working manual with startup workflow
-- **feature_list.json** - Feature state tracker
-- **progress.md** - Session continuity log
-- **session-handoff.md** - Session handoff document
-- **init.sh** - Verification script
+- **AGENTS.md** - Agent working manual: project map, engineering constraints,
+  workflow
+- **progress.md** - Decision & progress log (append-only; read the tail in new
+  sessions)
+- **init.sh** - Environment setup & verification baseline
+- **.agents/skills/** - Project-specific playbooks (investigate / visual-parity
+  / story-of-time-article / welfare-article / layout-analyzer)
 
 Run `./init.sh` before starting any agent session to verify environment health.
 
@@ -246,20 +195,12 @@ images) are stored in **Cloudflare R2**:
 - **Public URL**: `https://pub-4a7b0e2f651540e19220929f5d72b9b6.r2.dev`
 - **Free tier**: 10 GB storage + 10M reads/month + free egress
 
-### Supported Platforms
-
-- Vercel
-- Netlify
-- GitHub Pages
-- Cloudflare Pages
-
 ## 🤝 Contributing
 
-1. Fork the project
-2. Create a feature branch: `git checkout -b feature/amazing-feature`
-3. Commit changes: `pnpm commit`
-4. Push to branch: `git push origin feature/amazing-feature`
-5. Submit a Pull Request
+1. Create a branch from `main`: `git checkout -b feat/amazing-feature`
+2. Commit changes: `pnpm commit`
+3. Push to branch: `git push origin feat/amazing-feature`
+4. Submit a Pull Request
 
 ### Development Standards
 
