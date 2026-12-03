@@ -11,9 +11,9 @@
   `--check`、activity-image-meta 生成脚本重建、 `no-explicit-any`
   升级为 error、refactor playbook（架构改造启动时补写）
 - modern-web-guidance 扫描 6 处优化点处置：① IME
-  Enter（darkroom.ts）——第一期已修（2026-12-01，fix/modern-web-p1）；② meta
-  color-scheme——第二期 `fix/modern-web-p2` 待做；③④（interpolate-size /
-  toSorted）**已裁定不改**：前者非 Widely
+  Enter（darkroom.ts）——第一期已修（2026-12-01，fix/modern-web-p1）；②
+  color-scheme/theme-color——第二期已修（2026-12-03，fix/modern-web-p2，主站 CSS+meta、7th 脚本与切换同步）；③④（interpolate-size
+  / toSorted）**已裁定不改**：前者非 Widely
   available 且现状无缺陷（固定 7rem 内容 nowrap），后者所在模块双端运行、浏览器侧有兼容风险，语法糖不值得加 feature-detect
 
 ---
