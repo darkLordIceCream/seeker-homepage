@@ -14,6 +14,9 @@ const fullTitle = title === siteTitle ? title : `${title} | ${siteTitle}`;
 <meta charset="UTF-8" />
 <meta content="width=device-width, initial-scale=1.0" name="viewport" />
 <link href="/favicon.svg" rel="icon" type="image/svg+xml" />
+<!-- 声明双主题支持（首屏前提示浏览器配色）；实际 scheme 由主题脚本与 CSS 类同步 -->
+<meta name="color-scheme" content="light dark" />
+<meta content="#f7fafd" name="theme-color" />
 <meta content={Astro.generator} name="generator" />
 
 <!-- Primary Meta Tags -->
