@@ -3,8 +3,6 @@ import { defineConfig } from 'astro/config';
 
 import tailwindcss from '@tailwindcss/vite';
 
-import react from '@astrojs/react';
-
 // https://astro.build/config
 export default defineConfig({
   // og:image 等需要绝对 URL 的场合使用
@@ -30,6 +28,4 @@ export default defineConfig({
       exclude: ['maplibre-gl'],
     },
   },
-
-  integrations: [react()],
 });

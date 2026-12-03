@@ -1,7 +1,7 @@
 # AGENTS.md
 
 **Seeker追光者**（seeker-homepage）的 agent 工作手册——摄影小组官网（"拍一张照片，交一个朋友"）。技术栈：Astro
-7 + React 19 + Tailwind CSS 4 + TypeScript 6（strict）；部署在 Cloudflare
+7 + Tailwind CSS 4 + TypeScript 6（strict）；部署在 Cloudflare
 Pages，照片与视频素材在 Cloudflare R2。
 
 > 本文件是 agent 理解本仓的单一入口，也是**项目结构的唯一出处**——README 与各 playbook 只指向这里，不另行复制。文档与代码冲突时以代码为准，并把差异回报给用户。
@@ -130,8 +130,7 @@ schema 在
 9. **SEO 与可访问性**：每页配 SEOHead 元数据；语义化 HTML、标题层级、键盘可达、对比度达标
 10. **深色模式**：主题走 `styles/global.css` 的 CSS 变量（Catppuccin Latte /
     Mocha）+ ThemeToggle，不硬编码单主题色
-11. **ui 组件**：shadcn/ui（New York / zinc / lucide）按惯例添加，不手写等价物
-12. **浏览器支持与现代化**：Baseline Widely available 的特性直接用；Newly
+11. **浏览器支持与现代化**：Baseline Widely available 的特性直接用；Newly
     Available 允许用但必须渐进增强（feature-detect + 回退代码 ≤20 行、零依赖），不引入 polyfill。HTML/CSS/客户端 JS 任务动手前先查
     `npx -y modern-web-guidance@latest search "<2-5 词英文查询>"`（指南技能装在用户级）；怀疑存量写法过时用
     `legacy-scan` 复查
