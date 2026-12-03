@@ -15,9 +15,7 @@ English | [简体中文](./README-zh.md)
 ## ✨ Features
 
 - 🚀 **Astro 7.x** - Modern static site generator
-- ⚛️ **React 19** - UI component library
 - 🎨 **Tailwind CSS 4.x** - Atomic CSS framework
-- 🧩 **shadcn/ui** - Re-usable component library
 - 📝 **TypeScript 6** - Type-safe JavaScript
 - 🛠️ **Complete dev toolchain** - ESLint + Prettier + Husky
 - 📦 **Commitizen** - Standardized Git commit messages

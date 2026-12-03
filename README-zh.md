@@ -15,9 +15,7 @@ React 技术栈。
 ## ✨ 特性
 
 - 🚀 **Astro 7.x** - 现代化静态站点生成器
-- ⚛️ **React 19** - UI 组件库
 - 🎨 **Tailwind CSS 4.x** - 原子化 CSS 框架
-- 🧩 **shadcn/ui** - 可复用组件库
 - 📝 **TypeScript 6** - 类型安全的 JavaScript
 - 🛠️ **完整的开发工具链** - ESLint + Prettier + Husky
 - 📦 **Commitizen** - 规范化 Git 提交信息

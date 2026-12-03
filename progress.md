@@ -2931,3 +2931,15 @@ shadcn 变量名上直接换值为 Seeker 色板 + 新增 --seeker-navy/blue/sky
   5→3（AnniversaryHeader/7th 命中消失，ThemeToggle 残留为跨文件盲区——meta 同步在 Layout 观察器统一处理）
 - 视觉：7th 双主题目视无回归（纯 meta/CSS
   color-scheme 增量）；截图因 /7th 页面重、screenshot 超时未取到，以状态矩阵为证
+
+### 2026-12-03 · modern-web 优化第三期：移除零使用的 React 全家桶（chore/remove-react，PR 待验收）
+
+- 双代理核查定案：client: 水合指令全仓零命中，唯一 import
+  React 的是两个零引用的 shadcn 生成物（ui/button.tsx、ui/dropdown-menu.tsx）——10 依赖装了没用，AGENTS.md 约束 11（shadcn 惯例）守护的是从未启用的体系（用户拍板：全部移除）
+- 删 13 依赖：@astrojs/react、react、react-dom、@types/react、@types/react-dom、@radix-ui/react-dropdown-menu、@radix-ui/react-slot、lucide-react、class-variance-authority、tailwind-merge、clsx（仅被 utils.ts 引用）+
+  devDeps
+  less、misans（零使用）；删 4 文件：ui/button.tsx、ui/dropdown-menu.tsx、lib/utils.ts、components.json；astro.config 去 react()；tsconfig 去 jsx 两项；AGENTS.md 技术栈去 React、约束 11 删除（12 改号 11）；README 中英去 React/shadcn 特性行
+- 保留：tw-animate-css（global.css 在用）、@fontsource/noto-serif-sc（Layout 在用）
+- 验证：init.sh 全绿、83 页与基线一致；lockfile 无 react/@radix-ui 残留（radix3 为无关路由库误匹配）；dist
+  JS chunk
+  'react' 零命中；浏览器冒烟——门厅 2 槽加载、主题切换、档案馆 2116 件挂墙揭幕、灯箱开合、/7th/ 全部正常
