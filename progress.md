@@ -2912,3 +2912,22 @@ shadcn 变量名上直接换值为 Seeker 色板 + 新增 --seeker-navy/blue/sky
   229 弹层保持开启、普通 Enter /
   Escape 正常关闭、重开正常（合成 KeyboardEvent 派发，dev 4321 实机）
 - 工具命中裁定存档：③④ 不改（原因见未完成事项）；本期另确认 React 全家桶零使用、三份灯箱代码重复——React 移除排第三期，灯箱统一单独排期（用户裁定）
+
+### 2026-12-03 · modern-web 优化第二期：color-scheme / theme-color 全站同步（fix/modern-web-p2，PR 待验收）
+
+- 主站补齐 color-scheme：global.css `:root` 加 `color-scheme: light`、`.dark` 加
+  `color-scheme: dark`（此前只有 7th 的 data-theme 块有，主站深色下原生滚动条/表单控件仍是浅色）；SEOHead 补
+  `<meta name=color-scheme content="light dark">` +
+  `<meta name=theme-color>`（默认浅色值）
+- theme-color 动态同步：Layout 主题脚本初始 + setTimeout(0)（等 SEOHead
+  meta 解析进 head）+ 类观察器三处同步（#f7fafd ↔ #061a30）；检测到
+  `data-theme`（7th 独立主题）即让位
+- 7th：防闪烁内联脚本与 AnniversaryHeader 切换处同步 meta color-scheme /
+  theme-color（#f7fafd ↔
+  #04101e，取各自 --anniv-bg）；顺手修正本期内联脚本把 getItem 提出 try/catch 的回归
+- 浏览器实测（dev
+  4321）：主站亮/暗/恢复三态 scheme 计算值与两个 meta 全同步；chasing-light（defaultTheme=dark）初始即 dark+#061a30；/7th 独立主题与主站存储互不干扰（主站浅色 vs
+  7th 深色共存，刷新后 meta 不被 Layout 再同步覆盖——此覆盖 bug 为本期矩阵测出并已修）；legacy-scan
+  5→3（AnniversaryHeader/7th 命中消失，ThemeToggle 残留为跨文件盲区——meta 同步在 Layout 观察器统一处理）
+- 视觉：7th 双主题目视无回归（纯 meta/CSS
+  color-scheme 增量）；截图因 /7th 页面重、screenshot 超时未取到，以状态矩阵为证

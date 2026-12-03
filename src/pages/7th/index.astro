@@ -37,14 +37,20 @@ const heroPhoto = heroPick ? { url: heroPick.src, w: heroPick.w, h: heroPick.h }
   description="SEEKER 07 · YEARS OF LIGHT · 2019—2026。光影七载，看见彼此——SEEKER 七年数字摄影纪念册：光影札记、追光印记、同行之路、七载光影。"
   title="Seeker 七周年 · 光影七载"
 >
-  <!-- 7th 独立主题防闪烁：渲染前落 data-theme（默认 dark），与主站主题无关 -->
+  <!-- 7th 独立主题防闪烁：渲染前落 data-theme（默认 dark），与主站主题无关；
+       meta color-scheme / theme-color 随之同步（本脚本位于 SEOHead 的 meta 之后，可直接引用） -->
   <script is:inline slot="head">
+    let theme7 = 'dark';
     try {
-      document.documentElement.dataset.theme =
-        localStorage.getItem('seeker-7th-theme') === 'light' ? 'light' : 'dark';
+      theme7 = localStorage.getItem('seeker-7th-theme') === 'light' ? 'light' : 'dark';
     } catch {
-      document.documentElement.dataset.theme = 'dark';
+      /* 隐私模式等存储被禁：保持默认 dark */
     }
+    document.documentElement.dataset.theme = theme7;
+    document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', theme7);
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', theme7 === 'dark' ? '#04101e' : '#f7fafd');
   </script>
   <AnniversaryHeader />
   <main class="arc" id="main-content" data-story-root>

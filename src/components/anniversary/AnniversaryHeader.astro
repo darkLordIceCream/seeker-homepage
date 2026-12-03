@@ -137,6 +137,10 @@
   toggle?.addEventListener('click', () => {
     const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
     document.documentElement.dataset.theme = next;
+    document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', next);
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', next === 'dark' ? '#04101e' : '#f7fafd');
     try {
       localStorage.setItem('seeker-7th-theme', next);
     } catch {
