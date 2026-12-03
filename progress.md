@@ -2943,3 +2943,22 @@ shadcn 变量名上直接换值为 Seeker 色板 + 新增 --seeker-navy/blue/sky
 - 验证：init.sh 全绿、83 页与基线一致；lockfile 无 react/@radix-ui 残留（radix3 为无关路由库误匹配）；dist
   JS chunk
   'react' 零命中；浏览器冒烟——门厅 2 槽加载、主题切换、档案馆 2116 件挂墙揭幕、灯箱开合、/7th/ 全部正常
+
+### 2026-12-03 · modern-web 优化第四期：门厅数据出包（perf/gallery-payload，PR 待验收）
+
+- 量化定案：首页唯一外链 chunk WorksSection 885KB（gzip
+  309KB），探针确认 activity-credits 作者名与手记文本整体进包——首屏为 2094 条数据多下载 309KB
+- 实施：门厅客户端数据（轮换池 + 首抽层 + 灯箱片单）构建期由新 endpoint
+  `src/pages/door-data.json.ts` 输出为 /door-data.json（src 存 R2
+  key，前缀剥离，654KB / gzip
+  173KB，可独立缓存回访 304）；WorksSection 客户端改 fetch +
+  hydrate，不再 import data 模块
+- 效果：WorksSection chunk 885KB → 7KB（gzip 309 →
+  3）；首页 HTML 保持 88KB；泄漏探针（作者名/手记）chunk 零命中；首访传输 330KB
+  → 196KB，回访近零
+- 兼容性裁定记录：legacy-scan 命中 ④
+  toSorted 不改（数据模块双端运行，浏览器侧兼容风险）；7th
+  HERO 取最宽已在第一期改为一次遍历
+- 验证：init.sh 全绿 83 页；chunk 零泄漏探针通过；浏览器实测 door-data.json
+  fetch 200、randomizeFirst
+  standby 帧已换 firstPool 图（BayMax/南山）且 URL 真实加载（naturalWidth=1616）。**遗留：换场 commit 的目视确认未完成**——IAB 面板渲染被应用挂起（rAF 探针 0 回调，新标签/视口扰动均无法唤醒），换场动画依赖渲染管线，冻结期间无法观测。引擎与数据值均未变（hydrate 对象与 SSR 同构），合并后需目视复核首页轮换与灯箱（15 秒清单见会话汇报）

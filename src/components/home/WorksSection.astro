@@ -24,7 +24,7 @@
 import '../../styles/gallery-lightbox.css';
 import { GALLERY_POOL, type GalleryImage } from '@/data/gallery';
 
-const arOf = (img: GalleryImage) => img.w / img.h;
+const arOf = (img: Pick<GalleryImage, 'w' | 'h'>) => img.w / img.h;
 
 /** SSR 首图（固定问卷池两张，仅作 hydration 前的 CLS 兜底，运行时即被随机替换） */
 const pickBy = (key: string): GalleryImage => {
@@ -65,7 +65,11 @@ const capOf = (img: GalleryImage) =>
           const { img } = cfg;
           const ar = arOf(img).toFixed(4);
           return (
-            <figure class:list={['gslot', `gslot--${cfg.kind}`]} data-kind={cfg.kind} style={`--ar:${ar};--fg:${ar}`}>
+            <figure
+              class:list={['gslot', `gslot--${cfg.kind}`]}
+              data-kind={cfg.kind}
+              style={`--ar:${ar};--fg:${ar}`}
+            >
               <button
                 aria-label={`放大查看 ${capOf(img)}`}
                 class="shot"
@@ -86,7 +90,9 @@ const capOf = (img: GalleryImage) =>
                 />
                 <img alt="" aria-hidden="true" class="gimg" decoding="async" />
               </button>
-              <figcaption class="gcap"><span class="gcap-text">{capOf(img)}</span></figcaption>
+              <figcaption class="gcap">
+                <span class="gcap-text">{capOf(img)}</span>
+              </figcaption>
             </figure>
           );
         })
@@ -96,17 +102,46 @@ const capOf = (img: GalleryImage) =>
 
   <div aria-label="查看大图" aria-modal="true" class="gl-lightbox" hidden role="dialog">
     <button aria-label="关闭图片查看器" class="gl-btn gl-close" type="button">
-      <svg aria-hidden="true" fill="none" height="22" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewBox="0 0 24 24" width="22"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
+      <svg
+        aria-hidden="true"
+        fill="none"
+        height="22"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-width="2"
+        viewBox="0 0 24 24"
+        width="22"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg
+      >
     </button>
     <button aria-label="下一张作品" class="gl-btn gl-next" type="button">
-      <svg aria-hidden="true" fill="none" height="26" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="26"><path d="M9 18l6-6-6-6" /></svg>
+      <svg
+        aria-hidden="true"
+        fill="none"
+        height="26"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="2"
+        viewBox="0 0 24 24"
+        width="26"><path d="M9 18l6-6-6-6"></path></svg
+      >
     </button>
     <figure class="gl-stage">
       <img alt="" class="gl-img" decoding="async" />
       <figcaption class="gl-cap"><span class="gl-cap-text"></span></figcaption>
     </figure>
     <button aria-label="上一张作品" class="gl-btn gl-prev" type="button">
-      <svg aria-hidden="true" fill="none" height="26" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="26"><path d="M15 18l-6-6 6-6" /></svg>
+      <svg
+        aria-hidden="true"
+        fill="none"
+        height="26"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="2"
+        viewBox="0 0 24 24"
+        width="26"><path d="M15 18l-6-6 6-6"></path></svg
+      >
     </button>
     <p aria-live="polite" class="gl-count"></p>
   </div>
@@ -114,250 +149,301 @@ const capOf = (img: GalleryImage) =>
 
 <script>
   import { startGalleryCycle } from '@/lib/gallery-cycle';
-  import { initGalleryLightbox } from '@/lib/gallery-lightbox';
-  import {
-    ARCHIVE_POOL,
-    GALLERY_POOL,
-    archiveOrdered,
-    type GalleryImage,
-  } from '@/data/gallery';
+  import { initGalleryLightbox, type LightboxSlide } from '@/lib/gallery-lightbox';
+  import type { GalleryImage } from '@/data/gallery';
 
-  const arOf = (img: GalleryImage) => img.w / img.h;
-  const H_BAND = ARCHIVE_POOL.filter(i => {
-    const ar = arOf(i);
-    return ar >= 1.48 && ar <= 1.62;
-  });
-  const V_BAND = ARCHIVE_POOL.filter(i => {
-    const ar = arOf(i);
-    return ar >= 0.657 && ar <= 0.686;
-  });
+  const arOf = (img: Pick<GalleryImage, 'w' | 'h'>) => img.w / img.h;
 
-  // 门厅首抽精选层（Critic P1 随机下限）：问卷池 ∪ 每期封面，按带过滤。
-  // hydration 首抽从这里随机（每次访问依然不同），此后轮换回归全带池——
-  // 「随机的新鲜感」与「第一眼下限」兼得
-  const DOOR_POOL = [
-    ...GALLERY_POOL,
-    ...ARCHIVE_POOL.filter(i => i.src.endsWith('cover.webp')),
-  ];
-  const doorPoolOf = (kind: 'h' | 'v') => {
-    const pool = DOOR_POOL.filter(i => {
-      const ar = arOf(i);
-      return kind === 'h' ? ar >= 1.48 && ar <= 1.62 : ar >= 0.657 && ar <= 0.686;
-    });
-    if (pool.length === 0) {
-      throw new Error(`门厅首抽精选层 ${kind} 池为空——检查 DOOR_POOL 与比例带`);
-    }
-    return pool;
-  };
-
-  const wall = document.querySelector<HTMLElement>('[data-wall]');
-  const isDesktop = () => window.matchMedia('(min-width: 769px)').matches;
-
-  // —— 槽尺寸动画：rAF 指数平滑（沿用丝带版结论）——
-  // CSS transition 在高频换图下被反复重定向，ease-in-out 重定向时速度瞬间
-  // 归零再加速 = 全墙"刹车再起步"式抖动。指数平滑对目标变化速度天然连续
-  // （速度 = k×(tgt−cur)，不归零不超调），静止后自动停循环。
-  // 帧率无关：k = 1 − exp(−dt/τ)，τ = 130ms。
-  interface SlotAnim {
-    el: HTMLElement;
-    cur: { w: number; h: number };
-    tgt: { w: number; h: number };
-    init: boolean;
+  interface DoorItem {
+    k: string;
+    w: number;
+    h: number;
+    alt: string;
+    author: string;
+    title: string;
+    series: string;
   }
-  const anims = new Map<HTMLElement, SlotAnim>();
-  let rafId = 0;
-  let animRunning = false;
-  let lastTick = 0;
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  const applySize = (a: SlotAnim) => {
-    a.el.style.width = `${a.cur.w.toFixed(1)}px`;
-    a.el.style.height = `${a.cur.h.toFixed(1)}px`;
-  };
-
-  const tick = () => {
-    const now = performance.now();
-    const dt = Math.min(64, now - lastTick);
-    lastTick = now;
-    const k = 1 - Math.exp(-dt / 130);
-    let settled = true;
-    anims.forEach(a => {
-      const dw = a.tgt.w - a.cur.w;
-      const dh = a.tgt.h - a.cur.h;
-      if (Math.abs(dw) > 0.5 || Math.abs(dh) > 0.5) {
-        settled = false;
-        a.cur.w += dw * k;
-        a.cur.h += dh * k;
-        applySize(a);
-      } else if (a.cur.w !== a.tgt.w || a.cur.h !== a.tgt.h) {
-        a.cur.w = a.tgt.w;
-        a.cur.h = a.tgt.h;
-        applySize(a);
-      }
-    });
-    if (settled) {
-      animRunning = false;
-      return;
-    }
-    rafId = requestAnimationFrame(tick);
-  };
-
-  const kick = () => {
-    if (animRunning || reducedMotion) {
-      return;
-    }
-    animRunning = true;
-    lastTick = performance.now();
-    rafId = requestAnimationFrame(tick);
-  };
-
-  // 等高定理：行高 H = (行宽 − gaps)/Σar，槽宽 = H × ar
-  const layoutRow = (row: Element | null, rowW: number) => {
-    if (!row) {return;}
-    const slots = [...row.querySelectorAll<HTMLElement>('.gslot')].filter(
-      g => getComputedStyle(g).display !== 'none',
-    );
-    if (slots.length === 0) {return;}
-    const sum = slots.reduce(
-      (acc, g) => acc + (parseFloat(g.style.getPropertyValue('--fg')) || 0),
-      0,
-    );
-    if (sum <= 0) {return;}
-    const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
-    const gaps = gap * (slots.length - 1);
-    const h = (rowW - gaps) / sum;
-    for (const g of slots) {
-      const ar = parseFloat(g.style.getPropertyValue('--fg')) || 0;
-      if (ar <= 0) {continue;}
-      const w = Math.round(h * ar);
-      const hh = Math.round(h);
-      g.style.flex = '0 0 auto';
-      let a = anims.get(g);
-      if (!a) {
-        // 首次注册：直接落到目标（无入场动画），后续换图走指数平滑
-        a = { el: g, cur: { w, h: hh }, tgt: { w, h: hh }, init: true };
-        anims.set(g, a);
-        applySize(a);
-        continue;
-      }
-      a.tgt = { w, h: hh };
-      if (reducedMotion) {
-        a.cur = { w, h: hh };
-        applySize(a);
-      }
-    }
-    if (!reducedMotion) {
-      kick();
-    }
-  };
-
-  /** 跨断点时清掉内联 px 布局与动画状态，交还给 CSS（移动端兜底） */
-  const clearLayout = () => {
-    if (animRunning) {
-      cancelAnimationFrame(rafId);
-      animRunning = false;
-    }
-    anims.clear();
-    wall?.querySelectorAll<HTMLElement>('.gslot').forEach(g => {
-      g.style.removeProperty('flex');
-      g.style.removeProperty('width');
-      g.style.removeProperty('height');
-    });
-    document.querySelector<HTMLElement>('.gallery-head')?.style.removeProperty('max-width');
-  };
-
-  // —— fitWall：双重反解（P0-3 视口高预算 + 白盒余白下限）——
-  const WALL_MAX = 1728;
-  // 固定开销：区块留白 80（56+24）+ 标题行约 70 + 图注约 27 ≈ 177，取 210 留余量
-  const FIXED_BUDGET = 210;
-  const ROW_GAP = 24;
-
-  const fitWall = () => {
-    if (!wall || !isDesktop()) {
-      clearLayout();
-      return;
-    }
-    const slots = [...wall.querySelectorAll<HTMLElement>('.gslot')].filter(
-      g => getComputedStyle(g).display !== 'none',
-    );
-    const sum = slots.reduce(
-      (acc, g) => acc + (parseFloat(g.style.getPropertyValue('--fg')) || 0),
-      0,
-    );
-    if (sum <= 0) {return;}
-    const gaps = ROW_GAP * Math.max(0, slots.length - 1);
-    // 高度预算：行高 = 视口高 − 固定开销（标题/图注/留白）
-    const availH = Math.max(360, window.innerHeight - FIXED_BUDGET);
-    const byHeight = availH * sum + gaps;
-    // 白盒余白下限：美术馆的墙不贴边（两侧 clamp(48px, 6vw, 120px)）
-    const margin = Math.min(120, Math.max(48, window.innerWidth * 0.06));
-    const byMargin = window.innerWidth - margin * 2;
-    const w = Math.min(WALL_MAX, Math.max(320, byHeight), Math.max(320, byMargin));
-    wall.style.maxWidth = `${Math.round(w)}px`;
-    // 标题牌与展墙共享同一条光学边线（P1-1：美术馆的基本礼貌）
-    const head = document.querySelector<HTMLElement>('.gallery-head');
-    if (head) {
-      head.style.maxWidth = `${Math.round(w)}px`;
-    }
-    layoutRow(wall.querySelector('.gallery-row'), wall.clientWidth);
-  };
-
-  // —— 轮换：槽内比例带 + 视口门控 + 两段式换场 + 错峰 + 洗牌袋 ——
-  // 首抽走精选层（firstPool），此后轮换回归全带池
-  const cycleSlots = [...document.querySelectorAll<HTMLElement>('.gslot')].map(el => {
-    const kind = el.dataset.kind === 'h' ? 'h' : 'v';
-    return {
-      el,
-      pool: kind === 'h' ? H_BAND : V_BAND,
-      firstPool: doorPoolOf(kind),
-    };
-  });
-  startGalleryCycle(cycleSlots, {
-    gateEl: document.getElementById('works') ?? undefined,
-    // 随机播放（用户 2026-11-07）：hydration 即随机换首图；观众落定后
-    // 首轮 2.5–4.5s 就换（第一张别挂太久），此后 6–10s 常规展厅节奏
-    randomizeFirst: true,
-    firstDelay: { min: 2500, max: 4500 },
-    min: 6000,
-    max: 10000,
-    twoStage: { outMs: 700, gapMs: 150, inMs: 500 },
-    exclusive: true,
-    shuffle: true,
-    onSwap: (el, img) => {
-      const ar = arOf(img).toFixed(4);
-      el.style.setProperty('--ar', ar);
-      el.style.setProperty('--fg', ar);
-      fitWall();
-    },
-  });
-
-  if (wall) {
-    fitWall();
-    window.addEventListener('resize', fitWall, { passive: true });
+  interface DoorSlide {
+    k: string;
+    title: string;
+    series: string;
+    author: string;
   }
-
-  // —— 灯箱：片单 = 档案馆展示序（编号一致），←/→ 翻遍全池，「在档案馆查看 →」——
-  const lightbox = document.querySelector<HTMLElement>('.gl-lightbox');
-  if (lightbox) {
-    const ordered = archiveOrdered();
-    const lb = initGalleryLightbox({
-      root: lightbox,
-      archiveHref: '/gallery/',
-      getSlides: () =>
-        ordered.map(i => ({
-          full: i.src,
-          title: i.title ?? '',
-          series: i.series,
-          author: i.author,
-        })),
+  interface DoorData {
+    r2: string;
+    h: DoorItem[];
+    v: DoorItem[];
+    first: DoorItem[];
+    slides: DoorSlide[];
+  }
+  const hydrate =
+    (r2: string) =>
+    (i: DoorItem): GalleryImage => ({
+      src: `${r2}/${i.k}`,
+      w: i.w,
+      h: i.h,
+      alt: i.alt,
+      author: i.author,
+      title: i.title || undefined,
+      series: i.series || undefined,
     });
-    for (const btn of document.querySelectorAll<HTMLButtonElement>('.shot')) {
-      btn.addEventListener('click', () => {
-        const idx = ordered.findIndex(i => i.src === btn.dataset.full);
-        lb.open(idx >= 0 ? idx : 0);
+
+  // —— 门厅数据走独立 endpoint（构建期生成 /door-data.json）——
+  // 此前客户端 import 整个 data/gallery 模块（连带 activity-image-meta 与
+  // activity-credits 两份大数据），WorksSection chunk 达 885KB / gzip 309KB。
+  // 数据改为 fetch：首页 JS 只剩引擎逻辑，回访命中缓存后 JSON 零传输。
+  void (async () => {
+    const res = await fetch('/door-data.json');
+    if (!res.ok) {
+      throw new Error(`门厅数据加载失败：${res.status}`);
+    }
+    const doorData = (await res.json()) as DoorData;
+    const hydrateItem = hydrate(doorData.r2);
+
+    const H_BAND = doorData.h.map(hydrateItem);
+    const V_BAND = doorData.v.map(hydrateItem);
+
+    // 门厅首抽精选层（Critic P1 随机下限）：问卷池 ∪ 每期封面，按带过滤。
+    // hydration 首抽从这里随机（每次访问依然不同），此后轮换回归全带池——
+    // 「随机的新鲜感」与「第一眼下限」兼得
+    const DOOR_POOL = doorData.first.map(hydrateItem);
+
+    // 等第一帧真正渲染完成后再启动轮换：randomizeFirst 的换图会立刻调用
+    // img.decode()，而首绘前的 decode() 实测会永久 pending（轮换引擎自身
+    // 不受影响，只挂在换场 promise 上）——双 rAF 落在首次渲染之后
+    await new Promise<void>(r => requestAnimationFrame(() => requestAnimationFrame(() => r())));
+
+    const doorPoolOf = (kind: 'h' | 'v') => {
+      const pool = DOOR_POOL.filter(i => {
+        const ar = arOf(i);
+        return kind === 'h' ? ar >= 1.48 && ar <= 1.62 : ar >= 0.657 && ar <= 0.686;
       });
+      if (pool.length === 0) {
+        throw new Error(`门厅首抽精选层 ${kind} 池为空——检查 DOOR_POOL 与比例带`);
+      }
+      return pool;
+    };
+
+    const wall = document.querySelector<HTMLElement>('[data-wall]');
+    const isDesktop = () => window.matchMedia('(min-width: 769px)').matches;
+
+    // —— 槽尺寸动画：rAF 指数平滑（沿用丝带版结论）——
+    // CSS transition 在高频换图下被反复重定向，ease-in-out 重定向时速度瞬间
+    // 归零再加速 = 全墙"刹车再起步"式抖动。指数平滑对目标变化速度天然连续
+    // （速度 = k×(tgt−cur)，不归零不超调），静止后自动停循环。
+    // 帧率无关：k = 1 − exp(−dt/τ)，τ = 130ms。
+    interface SlotAnim {
+      el: HTMLElement;
+      cur: { w: number; h: number };
+      tgt: { w: number; h: number };
+      init: boolean;
     }
-  }
+    const anims = new Map<HTMLElement, SlotAnim>();
+    let rafId = 0;
+    let animRunning = false;
+    let lastTick = 0;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const applySize = (a: SlotAnim) => {
+      a.el.style.width = `${a.cur.w.toFixed(1)}px`;
+      a.el.style.height = `${a.cur.h.toFixed(1)}px`;
+    };
+
+    const tick = () => {
+      const now = performance.now();
+      const dt = Math.min(64, now - lastTick);
+      lastTick = now;
+      const k = 1 - Math.exp(-dt / 130);
+      let settled = true;
+      anims.forEach(a => {
+        const dw = a.tgt.w - a.cur.w;
+        const dh = a.tgt.h - a.cur.h;
+        if (Math.abs(dw) > 0.5 || Math.abs(dh) > 0.5) {
+          settled = false;
+          a.cur.w += dw * k;
+          a.cur.h += dh * k;
+          applySize(a);
+        } else if (a.cur.w !== a.tgt.w || a.cur.h !== a.tgt.h) {
+          a.cur.w = a.tgt.w;
+          a.cur.h = a.tgt.h;
+          applySize(a);
+        }
+      });
+      if (settled) {
+        animRunning = false;
+        return;
+      }
+      rafId = requestAnimationFrame(tick);
+    };
+
+    const kick = () => {
+      if (animRunning || reducedMotion) {
+        return;
+      }
+      animRunning = true;
+      lastTick = performance.now();
+      rafId = requestAnimationFrame(tick);
+    };
+
+    // 等高定理：行高 H = (行宽 − gaps)/Σar，槽宽 = H × ar
+    const layoutRow = (row: Element | null, rowW: number) => {
+      if (!row) {
+        return;
+      }
+      const slots = [...row.querySelectorAll<HTMLElement>('.gslot')].filter(
+        g => getComputedStyle(g).display !== 'none',
+      );
+      if (slots.length === 0) {
+        return;
+      }
+      const sum = slots.reduce(
+        (acc, g) => acc + (parseFloat(g.style.getPropertyValue('--fg')) || 0),
+        0,
+      );
+      if (sum <= 0) {
+        return;
+      }
+      const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
+      const gaps = gap * (slots.length - 1);
+      const h = (rowW - gaps) / sum;
+      for (const g of slots) {
+        const ar = parseFloat(g.style.getPropertyValue('--fg')) || 0;
+        if (ar <= 0) {
+          continue;
+        }
+        const w = Math.round(h * ar);
+        const hh = Math.round(h);
+        g.style.flex = '0 0 auto';
+        let a = anims.get(g);
+        if (!a) {
+          // 首次注册：直接落到目标（无入场动画），后续换图走指数平滑
+          a = { el: g, cur: { w, h: hh }, tgt: { w, h: hh }, init: true };
+          anims.set(g, a);
+          applySize(a);
+          continue;
+        }
+        a.tgt = { w, h: hh };
+        if (reducedMotion) {
+          a.cur = { w, h: hh };
+          applySize(a);
+        }
+      }
+      if (!reducedMotion) {
+        kick();
+      }
+    };
+
+    /** 跨断点时清掉内联 px 布局与动画状态，交还给 CSS（移动端兜底） */
+    const clearLayout = () => {
+      if (animRunning) {
+        cancelAnimationFrame(rafId);
+        animRunning = false;
+      }
+      anims.clear();
+      wall?.querySelectorAll<HTMLElement>('.gslot').forEach(g => {
+        g.style.removeProperty('flex');
+        g.style.removeProperty('width');
+        g.style.removeProperty('height');
+      });
+      document.querySelector<HTMLElement>('.gallery-head')?.style.removeProperty('max-width');
+    };
+
+    // —— fitWall：双重反解（P0-3 视口高预算 + 白盒余白下限）——
+    const WALL_MAX = 1728;
+    // 固定开销：区块留白 80（56+24）+ 标题行约 70 + 图注约 27 ≈ 177，取 210 留余量
+    const FIXED_BUDGET = 210;
+    const ROW_GAP = 24;
+
+    const fitWall = () => {
+      if (!wall || !isDesktop()) {
+        clearLayout();
+        return;
+      }
+      const slots = [...wall.querySelectorAll<HTMLElement>('.gslot')].filter(
+        g => getComputedStyle(g).display !== 'none',
+      );
+      const sum = slots.reduce(
+        (acc, g) => acc + (parseFloat(g.style.getPropertyValue('--fg')) || 0),
+        0,
+      );
+      if (sum <= 0) {
+        return;
+      }
+      const gaps = ROW_GAP * Math.max(0, slots.length - 1);
+      // 高度预算：行高 = 视口高 − 固定开销（标题/图注/留白）
+      const availH = Math.max(360, window.innerHeight - FIXED_BUDGET);
+      const byHeight = availH * sum + gaps;
+      // 白盒余白下限：美术馆的墙不贴边（两侧 clamp(48px, 6vw, 120px)）
+      const margin = Math.min(120, Math.max(48, window.innerWidth * 0.06));
+      const byMargin = window.innerWidth - margin * 2;
+      const w = Math.min(WALL_MAX, Math.max(320, byHeight), Math.max(320, byMargin));
+      wall.style.maxWidth = `${Math.round(w)}px`;
+      // 标题牌与展墙共享同一条光学边线（P1-1：美术馆的基本礼貌）
+      const head = document.querySelector<HTMLElement>('.gallery-head');
+      if (head) {
+        head.style.maxWidth = `${Math.round(w)}px`;
+      }
+      layoutRow(wall.querySelector('.gallery-row'), wall.clientWidth);
+    };
+
+    // —— 轮换：槽内比例带 + 视口门控 + 两段式换场 + 错峰 + 洗牌袋 ——
+    // 首抽走精选层（firstPool），此后轮换回归全带池
+    const cycleSlots = [...document.querySelectorAll<HTMLElement>('.gslot')].map(el => {
+      const kind = el.dataset.kind === 'h' ? 'h' : 'v';
+      return {
+        el,
+        pool: kind === 'h' ? H_BAND : V_BAND,
+        firstPool: doorPoolOf(kind),
+      };
+    });
+    startGalleryCycle(cycleSlots, {
+      gateEl: document.getElementById('works') ?? undefined,
+      // 随机播放（用户 2026-11-07）：hydration 即随机换首图；观众落定后
+      // 首轮 2.5–4.5s 就换（第一张别挂太久），此后 6–10s 常规展厅节奏
+      randomizeFirst: true,
+      firstDelay: { min: 2500, max: 4500 },
+      min: 6000,
+      max: 10000,
+      twoStage: { outMs: 700, gapMs: 150, inMs: 500 },
+      exclusive: true,
+      shuffle: true,
+      onSwap: (el, img) => {
+        const ar = arOf(img).toFixed(4);
+        el.style.setProperty('--ar', ar);
+        el.style.setProperty('--fg', ar);
+        fitWall();
+      },
+    });
+
+    if (wall) {
+      fitWall();
+      window.addEventListener('resize', fitWall, { passive: true });
+    }
+
+    // —— 灯箱：片单 = 档案馆展示序（编号一致），←/→ 翻遍全池，「在档案馆查看 →」——
+    const lightbox = document.querySelector<HTMLElement>('.gl-lightbox');
+    if (lightbox) {
+      const ordered: LightboxSlide[] = doorData.slides.map(s => ({
+        full: `${doorData.r2}/${s.k}`,
+        title: s.title,
+        series: s.series || undefined,
+        author: s.author,
+      }));
+      const lb = initGalleryLightbox({
+        root: lightbox,
+        archiveHref: '/gallery/',
+        getSlides: () => ordered,
+      });
+      for (const btn of document.querySelectorAll<HTMLButtonElement>('.shot')) {
+        btn.addEventListener('click', () => {
+          const idx = ordered.findIndex(i => i.full === btn.dataset.full);
+          lb.open(idx >= 0 ? idx : 0);
+        });
+      }
+    }
+  })().catch(error => {
+    console.error('[door]', error);
+  });
 </script>
 
 <style>
@@ -468,9 +554,7 @@ const capOf = (img: GalleryImage) =>
     overflow: hidden;
     cursor: pointer;
     /* 悬浮感：近影定边 + 远影抬升；纯 paint 不参与布局（不引发重排抖动） */
-    --shot-shadow:
-      0 1px 2px rgba(8, 41, 74, 0.1),
-      0 14px 34px -10px rgba(8, 41, 74, 0.22);
+    --shot-shadow: 0 1px 2px rgba(8, 41, 74, 0.1), 0 14px 34px -10px rgba(8, 41, 74, 0.22);
     box-shadow: var(--shot-shadow);
     transition:
       box-shadow 0.4s ease,
@@ -489,9 +573,7 @@ const capOf = (img: GalleryImage) =>
   }
 
   :global(.dark) .shot {
-    --shot-shadow:
-      0 1px 3px rgba(0, 0, 0, 0.45),
-      0 14px 34px -10px rgba(0, 0, 0, 0.55);
+    --shot-shadow: 0 1px 3px rgba(0, 0, 0, 0.45), 0 14px 34px -10px rgba(0, 0, 0, 0.55);
   }
 
   /* 空墙纪律（两段式换场）：画框随旧画一起退场——阴影与暗色内描边
@@ -536,15 +618,11 @@ const capOf = (img: GalleryImage) =>
     /* 悬停：照片轻微上浮、阴影加深，强化悬浮层次 */
     .gslot:hover .shot {
       transform: translateY(-4px);
-      --shot-shadow:
-        0 2px 4px rgba(8, 41, 74, 0.1),
-        0 26px 52px -12px rgba(8, 41, 74, 0.3);
+      --shot-shadow: 0 2px 4px rgba(8, 41, 74, 0.1), 0 26px 52px -12px rgba(8, 41, 74, 0.3);
     }
 
     :global(.dark) .gslot:hover .shot {
-      --shot-shadow:
-        0 2px 5px rgba(0, 0, 0, 0.45),
-        0 26px 52px -12px rgba(0, 0, 0, 0.65);
+      --shot-shadow: 0 2px 5px rgba(0, 0, 0, 0.45), 0 26px 52px -12px rgba(0, 0, 0, 0.65);
     }
   }
 
