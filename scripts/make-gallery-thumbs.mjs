@@ -176,7 +176,7 @@ await pool(
 if (failed.length > 0) {
   await writeFile(FAILED_FILE(), JSON.stringify(failed, null, 1));
   console.error(
-    `\n${failed.length} 张上传失败（清单已写 ${FAILED_FILE()}，` + `用 --retry-failed 定向重试）：`,
+    `\n${failed.length} 张上传失败（清单已写 ${FAILED_FILE()}，用 --retry-failed 定向重试）：`,
     failed.slice(0, 10),
   );
   process.exit(1);
