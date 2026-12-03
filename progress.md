@@ -2962,3 +2962,26 @@ shadcn 变量名上直接换值为 Seeker 色板 + 新增 --seeker-navy/blue/sky
 - 验证：init.sh 全绿 83 页；chunk 零泄漏探针通过；浏览器实测 door-data.json
   fetch 200、randomizeFirst
   standby 帧已换 firstPool 图（BayMax/南山）且 URL 真实加载（naturalWidth=1616）。**遗留：换场 commit 的目视确认未完成**——IAB 面板渲染被应用挂起（rAF 探针 0 回调，新标签/视口扰动均无法唤醒），换场动画依赖渲染管线，冻结期间无法观测。引擎与数据值均未变（hydrate 对象与 SSR 同构），合并后需目视复核首页轮换与灯箱（15 秒清单见会话汇报）
+
+### 2026-12-03 · 档案馆缩略图 480px 第二档 + srcset（perf/thumb-480，PR 待验收）
+
+- 背景：档案馆 2116 件挂墙的手机端加载优化——小屏槽位仅 ~170px 高却下载 960px 长边缩略图；DPR1 设备（老安卓微信）为此多付约一倍字节
+- 管线扩展：make-gallery-thumbs.mjs 支持
+  `--tier 480`——源从 R2 已上线的 960 档缩略图降采样（每张 50–150KB，比重拉 2–5MB 原图快一个量级；480 显示尺寸下与原图派生不可分辨）；**2026-11 定版 JPEG 直出的 key 无 960 档 → 结构性回退原图**（十一月篇 28 个 .jpg
+  key 实测走通）；stage 独立目录断点续跑；R2 前缀
+  `thumbs-480/`（只增，不触碰 thumbs/）
+- 生成 2180/2180（抽样 320×480 竖档正确）；R2 上传两轮（首轮个别 wrangler 瞬时失败 → 幂等续传重跑；同内容重传同 key 无缓存坑）
+- 前端：data/gallery.ts 新增 thumb480Of()；gallery.astro 挂墙 img 加
+  `srcset="…480w, …960w" sizes="(max-width:560px) 92vw, (max-width:1023px) 44vw, 34vw"`
+  ——DPR1 小屏自动取 480 档（约省一半字节），DPR2 与桌面仍取 960 档
+- 验证：init.sh 全绿 83 页；构建 HTML
+  srcset 成对输出全页正确；浏览器 390 视口实测 srcset 选档机制正确（DPR2 按 sizes×DPR 选 960 档，属标准行为——480 档服务 DPR1 端，本机 DPR 固定 2 无法模拟）；R2 抽验 thumbs-480 多形态 key
+  200
+
+### 2026-12-03 · 480 档上传收尾（进行中）——脚本补失败清单持久化与定向重试
+
+- 首轮 20 并发 wrangler
+  spawn 有瞬时失败率（160/2180），全量重传收敛低效——脚本补：失败清单持久化（stage-t480/failed-keys.json）+
+  `--retry-failed` 定向重试模式（8 并发，只传清单 keys，断点续跑跳过已有生成）
+- 流程：第三轮（旧参数）跑完 → 全量新脚本一轮（写清单）→
+  --retry-failed 收敛到零 → R2 复验尾部 key

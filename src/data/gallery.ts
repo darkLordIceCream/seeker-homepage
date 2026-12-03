@@ -414,3 +414,12 @@ export const thumbOf = (img: GalleryImage): string => {
   const key = img.src.replace(`${R2}/`, '');
   return `${R2}/thumbs/${key.replace(/\.(jpg|jpeg|png|webp)$/i, '')}.webp`;
 };
+
+/**
+ * 480 档缩略图（长边 480 WebP q82，make-gallery-thumbs --tier 480）：
+ * R2 `thumbs-480/…` 镜像规则；srcset 供小屏 / DPR1 选择，桌面与 DPR≥2 仍取 960 档。
+ */
+export const thumb480Of = (img: GalleryImage): string => {
+  const key = img.src.replace(`${R2}/`, '');
+  return `${R2}/thumbs-480/${key.replace(/\.(jpg|jpeg|png|webp)$/i, '')}.webp`;
+};
