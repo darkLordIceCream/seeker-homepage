@@ -2985,3 +2985,21 @@ shadcn 变量名上直接换值为 Seeker 色板 + 新增 --seeker-navy/blue/sky
   `--retry-failed` 定向重试模式（8 并发，只传清单 keys，断点续跑跳过已有生成）
 - 流程：第三轮（旧参数）跑完 → 全量新脚本一轮（写清单）→
   --retry-failed 收敛到零 → R2 复验尾部 key
+
+### 2026-12-03 · 灯箱重构第 1 步：门厅+档案馆灯箱迁移原生 <dialog>（refactor/lightbox-dialog，PR 待目验合并）
+
+- 动机：手写模拟弹层重复平台能力——html
+  overflow 锁滚动（全站 4 种写法并存）、26 行 Tab 焦点圈禁、手工焦点还原、z-index:1400 军备竞赛；<dialog>+showModal全部原生自带（顶层渲染/焦点圈禁/Esc/焦点归还/::backdrop）
+- gallery-lightbox.ts 重写：showModal/close +
+  close 事件统一收尾（滚动锁解除/ 计数复位/焦点归还 lastFocus）；←→ 翻页保留；Esc 交还平台（cancel→close）；Tab 圈禁代码删除；触屏轻滑/错误态/计数/图注/档案馆走廊链接全保留
+- 标记：WorksSection 与 gallery.astro 灯箱 div→dialog（去 role/aria-modal/hidden，保留 aria-label 与 gl-* 类）；查询类型 HTMLElement→HTMLDialogElement
+- CSS：display 拆分（基 none + [open]
+  flex）；UA 样式重置（margin/border/padding，inset:0 拉满视口）；z-index:1400 退役（顶层渲染天然压过）；gl-fade 挂 [open]；reduced-motion 块保留
+- 验证：init.sh 全绿 83 页；astro check
+  0 错；lint 回基线 136；浏览器实机矩阵——dialog.open/count
+  1/2116/关闭按钮聚焦/滚动锁/←→ 翻页/**真实 Esc 关闭**
+  （合成 keydown 触发不了原生 cancel 链路——Esc 类验证必须走 CUA 真实按键，已记入验证方法）/背景点按关闭/焦点归还 shot 按钮/图注「series
+  · @author」与「series · @author」格式全过；开启态截图留档
+- 遗留：GalleryStory 与 LightChasingYear 两份手写灯箱并入共享引擎（下一批，需图注格式参数化：«title»
+  @author）；welfare GalleryWall 已是 dialog 不动；
+  **合并等用户目验**（灯箱重构单独排期的既定约定）

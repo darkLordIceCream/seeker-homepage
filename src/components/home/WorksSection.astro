@@ -100,7 +100,7 @@ const capOf = (img: GalleryImage) =>
     </div>
   </div>
 
-  <div aria-label="查看大图" aria-modal="true" class="gl-lightbox" hidden role="dialog">
+  <dialog aria-label="查看大图" class="gl-lightbox">
     <button aria-label="关闭图片查看器" class="gl-btn gl-close" type="button">
       <svg
         aria-hidden="true"
@@ -144,7 +144,7 @@ const capOf = (img: GalleryImage) =>
       >
     </button>
     <p aria-live="polite" class="gl-count"></p>
-  </div>
+  </dialog>
 </section>
 
 <script>
@@ -421,7 +421,7 @@ const capOf = (img: GalleryImage) =>
     }
 
     // —— 灯箱：片单 = 档案馆展示序（编号一致），←/→ 翻遍全池，「在档案馆查看 →」——
-    const lightbox = document.querySelector<HTMLElement>('.gl-lightbox');
+    const lightbox = document.querySelector<HTMLDialogElement>('.gl-lightbox');
     if (lightbox) {
       const ordered: LightboxSlide[] = doorData.slides.map(s => ({
         full: `${doorData.r2}/${s.k}`,
