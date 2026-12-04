@@ -10,6 +10,7 @@ import Layout from '../../layouts/Layout.astro';
 import Navigation from '../Navigation.astro';
 import Footer from '../Footer.astro';
 import { activityImageDims } from '../../lib/activityImageMeta';
+import '../../styles/gallery-lightbox.css';
 
 interface Props {
   entry: import('astro:content').CollectionEntry<'lightChasing'>;
@@ -61,12 +62,7 @@ const jsonLd = JSON.stringify({
 });
 ---
 
-<Layout
-  defaultTheme="dark"
-  description={data.excerpt}
-  image={data.cover}
-  title={data.title}
->
+<Layout defaultTheme="dark" description={data.excerpt} image={data.cover} title={data.title}>
   <Navigation />
 
   <main class="cl-page" id="main-content">
@@ -76,15 +72,17 @@ const jsonLd = JSON.stringify({
     <nav aria-label="历届大赛" class="cl-yearnav">
       <a class="yn-back" href="/activities/chasing-light/">← 历届大赛</a>
       <div class="yn-years">
-        {years.map(y => (
-          <a
-            aria-current={y.data.year === data.year ? 'page' : undefined}
-            class:list={['yn-year', { 'is-current': y.data.year === data.year }]}
-            href={`/activities/chasing-light/${y.data.year}/`}
-          >
-            {y.data.year}
-          </a>
-        ))}
+        {
+          years.map(y => (
+            <a
+              aria-current={y.data.year === data.year ? 'page' : undefined}
+              class:list={['yn-year', { 'is-current': y.data.year === data.year }]}
+              href={`/activities/chasing-light/${y.data.year}/`}
+            >
+              {y.data.year}
+            </a>
+          ))
+        }
       </div>
     </nav>
 
@@ -125,16 +123,19 @@ const jsonLd = JSON.stringify({
             style={ratioStyle(heroDim)}
             width={heroDim?.w}
           />
-          {data.grandPrize.story && (
-            <span aria-hidden="true" class="story-hint">
-              <span class="story-hint-en">BEHIND THE STORY</span>
-              点击查看作品赏析
-            </span>
-          )}
+          {
+            data.grandPrize.story && (
+              <span aria-hidden="true" class="story-hint">
+                <span class="story-hint-en">BEHIND THE STORY</span>
+                点击查看作品赏析
+              </span>
+            )
+          }
         </button>
         <figcaption class="grand-meta">
           <p class="grand-award">
-            {data.grandPrize.award} <span class="grand-award-en">GRAND PRIZE</span>
+            {data.grandPrize.award}
+            <span class="grand-award-en">GRAND PRIZE</span>
           </p>
           <h1 class="grand-title">
             <span class="grand-year">{data.year} 追光之旅</span>
@@ -144,170 +145,191 @@ const jsonLd = JSON.stringify({
         </figcaption>
       </figure>
 
-      {data.groups.length > 0 && (
-        <div class="cl-groups">
-          {data.groups.map(w => {
-            const dim = activityImageDims(w.cover);
-            return (
-              <figure class="win-card">
-                <button
-                  aria-label={w.story
-                    ? `查看作品赏析：《${w.title}》（${w.award}，© ${w.author}）`
-                    : `查看大图：《${w.title}》`}
-                  class="win-shutter"
-                  data-author={w.author}
-                  data-full={w.cover}
-                  data-story-idx={w.story ? storyIdx(w) : undefined}
-                  data-title={w.title}
-                  type="button"
-                >
-                  <img
-                    alt={`《${w.title}》——${w.author}作品（${w.award}）`}
-                    decoding="async"
-                    height={dim?.h}
-                    loading="lazy"
-                    src={w.cover}
-                    style={ratioStyle(dim)}
-                    width={dim?.w}
-                  />
-                  {w.story && (
-                    <span aria-hidden="true" class="story-hint">
-                      <span class="story-hint-en">BEHIND THE STORY</span>
-                      点击查看作品赏析
-                    </span>
-                  )}
-                </button>
-                <figcaption class="win-meta">
-                  <p class="win-award">{w.award}</p>
-                  <p class="win-title">《{w.title}》</p>
-                  <p class="win-author">{w.author}</p>
-                </figcaption>
-              </figure>
-            );
-          })}
-        </div>
-      )}
+      {
+        data.groups.length > 0 && (
+          <div class="cl-groups">
+            {data.groups.map(w => {
+              const dim = activityImageDims(w.cover);
+              return (
+                <figure class="win-card">
+                  <button
+                    aria-label={
+                      w.story
+                        ? `查看作品赏析：《${w.title}》（${w.award}，© ${w.author}）`
+                        : `查看大图：《${w.title}》`
+                    }
+                    class="win-shutter"
+                    data-author={w.author}
+                    data-full={w.cover}
+                    data-story-idx={w.story ? storyIdx(w) : undefined}
+                    data-title={w.title}
+                    type="button"
+                  >
+                    <img
+                      alt={`《${w.title}》——${w.author}作品（${w.award}）`}
+                      decoding="async"
+                      height={dim?.h}
+                      loading="lazy"
+                      src={w.cover}
+                      style={ratioStyle(dim)}
+                      width={dim?.w}
+                    />
+                    {w.story && (
+                      <span aria-hidden="true" class="story-hint">
+                        <span class="story-hint-en">BEHIND THE STORY</span>
+                        点击查看作品赏析
+                      </span>
+                    )}
+                  </button>
+                  <figcaption class="win-meta">
+                    <p class="win-award">{w.award}</p>
+                    <p class="win-title">《{w.title}》</p>
+                    <p class="win-author">{w.author}</p>
+                  </figcaption>
+                </figure>
+              );
+            })}
+          </div>
+        )
+      }
 
-      {(data.excellence.length > 0 || data.attention.length > 0) && (
-        <div class="cl-minor-groups">
-          {([
-            ['excellence', 'EXCELLENCE'],
-            ['attention', 'SPECIAL MENTION'],
-          ] as const).map(([key, en]) => {
-            const works = data[key];
-            if (works.length === 0) {
-              return null;
-            }
-            return (
-              <section class="cl-minor-group">
-                <header class="cl-subhead">
-                  <h3 class="subhead-title">{works[0]?.award}</h3>
-                  <span class="subhead-en">{en}</span>
-                  <span aria-hidden="true" class="subhead-line"></span>
-                </header>
-                <div class="cl-minor">
-                  {works.map(w => {
-                    const dim = activityImageDims(w.cover);
-                    return (
-                      <figure class="minor-tile">
-                        <button
-                          aria-label={w.story
-                            ? `查看作品赏析：《${w.title}》（${w.award}，© ${w.author}）`
-                            : `查看大图：《${w.title}》（${w.award}，© ${w.author}）`}
-                          class="tile-shutter"
-                          data-author={w.author}
-                          data-full={w.cover}
-                          data-story-idx={w.story ? storyIdx(w) : undefined}
-                          data-title={w.title}
-                          type="button"
-                        >
-                          <img
-                            alt={`《${w.title}》——${w.author}作品（${w.award}）`}
-                            decoding="async"
-                            height={dim?.h}
-                            loading="lazy"
-                            src={w.cover}
-                            style={ratioStyle(dim)}
-                            width={dim?.w}
-                          />
-                          {w.story && (
-                            <span aria-hidden="true" class="story-hint">
-                              <span class="story-hint-en">BEHIND THE STORY</span>
-                              点击查看作品赏析
-                            </span>
-                          )}
-                        </button>
-                        <figcaption class="tile-meta">
-                          <p class="tile-author">© {w.author}</p>
-                        </figcaption>
-                      </figure>
-                    );
-                  })}
-                </div>
-              </section>
-            );
-          })}
-        </div>
-      )}
+      {
+        (data.excellence.length > 0 || data.attention.length > 0) && (
+          <div class="cl-minor-groups">
+            {(
+              [
+                ['excellence', 'EXCELLENCE'],
+                ['attention', 'SPECIAL MENTION'],
+              ] as const
+            ).map(([key, en]) => {
+              const works = data[key];
+              if (works.length === 0) {
+                return null;
+              }
+              return (
+                <section class="cl-minor-group">
+                  <header class="cl-subhead">
+                    <h3 class="subhead-title">{works[0]?.award}</h3>
+                    <span class="subhead-en">{en}</span>
+                    <span aria-hidden="true" class="subhead-line" />
+                  </header>
+                  <div class="cl-minor">
+                    {works.map(w => {
+                      const dim = activityImageDims(w.cover);
+                      return (
+                        <figure class="minor-tile">
+                          <button
+                            aria-label={
+                              w.story
+                                ? `查看作品赏析：《${w.title}》（${w.award}，© ${w.author}）`
+                                : `查看大图：《${w.title}》（${w.award}，© ${w.author}）`
+                            }
+                            class="tile-shutter"
+                            data-author={w.author}
+                            data-full={w.cover}
+                            data-story-idx={w.story ? storyIdx(w) : undefined}
+                            data-title={w.title}
+                            type="button"
+                          >
+                            <img
+                              alt={`《${w.title}》——${w.author}作品（${w.award}）`}
+                              decoding="async"
+                              height={dim?.h}
+                              loading="lazy"
+                              src={w.cover}
+                              style={ratioStyle(dim)}
+                              width={dim?.w}
+                            />
+                            {w.story && (
+                              <span aria-hidden="true" class="story-hint">
+                                <span class="story-hint-en">BEHIND THE STORY</span>
+                                点击查看作品赏析
+                              </span>
+                            )}
+                          </button>
+                          <figcaption class="tile-meta">
+                            <p class="tile-author">© {w.author}</p>
+                          </figcaption>
+                        </figure>
+                      );
+                    })}
+                  </div>
+                </section>
+              );
+            })}
+          </div>
+        )
+      }
 
-      {(data.resultsNote || data.sourceResults) && (
-        <aside class="cl-note">
-          {data.resultsNote && <p class="note-text">{data.resultsNote}</p>}
-          <p class="note-links">
-            {data.sourceResults && (
-              <a href={data.sourceResults} rel="noopener noreferrer" target="_blank">
-                微信原文 · 结果公示 ↗
-              </a>
-            )}
-            {data.sourceStories && (
-              <a href={data.sourceStories} rel="noopener noreferrer" target="_blank">
-                微信原文 · 作品赏析 ↗
-              </a>
-            )}
-          </p>
-        </aside>
-      )}
+      {
+        (data.resultsNote || data.sourceResults) && (
+          <aside class="cl-note">
+            {data.resultsNote && <p class="note-text">{data.resultsNote}</p>}
+            <p class="note-links">
+              {data.sourceResults && (
+                <a href={data.sourceResults} rel="noopener noreferrer" target="_blank">
+                  微信原文 · 结果公示 ↗
+                </a>
+              )}
+              {data.sourceStories && (
+                <a href={data.sourceStories} rel="noopener noreferrer" target="_blank">
+                  微信原文 · 作品赏析 ↗
+                </a>
+              )}
+            </p>
+          </aside>
+        )
+      }
     </section>
 
     <!-- 赞助鸣谢（最末尾） -->
-    {data.sponsors && (
-      <aside aria-label="赞助鸣谢" class="cl-sponsors">
-        <p class="sp-en">SPONSORS</p>
-        <p class="sp-list">本届赞助鸣谢 · {data.sponsors}</p>
-      </aside>
-    )}
+    {
+      data.sponsors && (
+        <aside aria-label="赞助鸣谢" class="cl-sponsors">
+          <p class="sp-en">SPONSORS</p>
+          <p class="sp-list">本届赞助鸣谢 · {data.sponsors}</p>
+        </aside>
+      )
+    }
 
     <!-- 届数 pager + 返回 -->
     <div class="cl-tail">
       <nav aria-label="届数跳转" class="cl-pager">
         <div class="pager-slot">
-          {newer ? (
-            <a class="pager-card" href={`/activities/chasing-light/${newer.data.year}/`}>
-              <span class="pager-kicker">← 上一届 {newer.data.year}</span>
-              <strong class="pager-title">《{newer.data.grandPrize.title}》</strong>
-              <span class="pager-sub">{newer.data.grandPrize.author}</span>
-            </a>
-          ) : (
-            <div aria-disabled="true" class="pager-card is-empty">
-              <span class="pager-kicker">← 上一届</span>
-              <strong class="pager-title">已是最近一届</strong>
-            </div>
-          )}
+          {
+            newer ? (
+              <a class="pager-card" href={`/activities/chasing-light/${newer.data.year}/`}>
+                <span class="pager-kicker">← 上一届 {newer.data.year}</span>
+                <strong class="pager-title">《{newer.data.grandPrize.title}》</strong>
+                <span class="pager-sub">{newer.data.grandPrize.author}</span>
+              </a>
+            ) : (
+              <div aria-disabled="true" class="pager-card is-empty">
+                <span class="pager-kicker">← 上一届</span>
+                <strong class="pager-title">已是最近一届</strong>
+              </div>
+            )
+          }
         </div>
         <div class="pager-slot">
-          {older ? (
-            <a class="pager-card pager-right" href={`/activities/chasing-light/${older.data.year}/`}>
-              <span class="pager-kicker">下一届 {older.data.year} →</span>
-              <strong class="pager-title">《{older.data.grandPrize.title}》</strong>
-              <span class="pager-sub">{older.data.grandPrize.author}</span>
-            </a>
-          ) : (
-            <div aria-disabled="true" class="pager-card is-empty pager-right">
-              <span class="pager-kicker">下一届 →</span>
-              <strong class="pager-title">敬请期待</strong>
-              <span class="pager-sub">新一届大赛筹备中</span>
-            </div>
-          )}
+          {
+            older ? (
+              <a
+                class="pager-card pager-right"
+                href={`/activities/chasing-light/${older.data.year}/`}
+              >
+                <span class="pager-kicker">下一届 {older.data.year} →</span>
+                <strong class="pager-title">《{older.data.grandPrize.title}》</strong>
+                <span class="pager-sub">{older.data.grandPrize.author}</span>
+              </a>
+            ) : (
+              <div aria-disabled="true" class="pager-card is-empty pager-right">
+                <span class="pager-kicker">下一届 →</span>
+                <strong class="pager-title">敬请期待</strong>
+                <span class="pager-sub">新一届大赛筹备中</span>
+              </div>
+            )
+          }
         </div>
       </nav>
 
@@ -317,36 +339,94 @@ const jsonLd = JSON.stringify({
     </div>
   </main>
 
-  <div aria-label="查看大图" aria-modal="true" class="lightbox" hidden role="dialog">
-    <button aria-label="关闭大图" class="lb-btn lb-close" type="button">
-      <svg aria-hidden="true" fill="none" height="22" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewBox="0 0 24 24" width="22"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
+  <dialog aria-label="查看大图" class="gl-lightbox">
+    <button aria-label="关闭大图" class="gl-btn gl-close" type="button">
+      <svg
+        aria-hidden="true"
+        fill="none"
+        height="22"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-width="2"
+        viewBox="0 0 24 24"
+        width="22"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg
+      >
     </button>
-    <button aria-label="下一张" class="lb-btn lb-next" type="button">
-      <svg aria-hidden="true" fill="none" height="26" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="26"><path d="M9 18l6-6-6-6" /></svg>
+    <button aria-label="下一张" class="gl-btn gl-next" type="button">
+      <svg
+        aria-hidden="true"
+        fill="none"
+        height="26"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="2"
+        viewBox="0 0 24 24"
+        width="26"><path d="M9 18l6-6-6-6"></path></svg
+      >
     </button>
-    <figure class="lb-stage">
-      <img alt="" class="lb-img" decoding="async" />
-      <figcaption class="lb-cap"></figcaption>
+    <figure class="gl-stage">
+      <img alt="" class="gl-img" decoding="async" />
+      <figcaption class="gl-cap"><span class="gl-cap-text"></span></figcaption>
     </figure>
-    <button aria-label="上一张" class="lb-btn lb-prev" type="button">
-      <svg aria-hidden="true" fill="none" height="26" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="26"><path d="M15 18l-6-6 6-6" /></svg>
+    <button aria-label="上一张" class="gl-btn gl-prev" type="button">
+      <svg
+        aria-hidden="true"
+        fill="none"
+        height="26"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="2"
+        viewBox="0 0 24 24"
+        width="26"><path d="M15 18l-6-6 6-6"></path></svg
+      >
     </button>
-    <p aria-live="polite" class="lb-count"></p>
-  </div>
+    <p aria-live="polite" class="gl-count"></p>
+  </dialog>
 
   <!-- 作品赏析浮层：图文双栏（移动端堆叠），多图可翻页；内容构建期渲染 -->
   <div aria-label="作品赏析" aria-modal="true" class="cl-storyview" hidden role="dialog">
     <button aria-label="关闭作品赏析" class="sv-btn sv-close" type="button">
-      <svg aria-hidden="true" fill="none" height="22" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewBox="0 0 24 24" width="22"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
+      <svg
+        aria-hidden="true"
+        fill="none"
+        height="22"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-width="2"
+        viewBox="0 0 24 24"
+        width="22"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg
+      >
     </button>
     <div class="sv-body">
       <figure class="sv-media">
         <img alt="" class="sv-img" decoding="async" />
         <button aria-label="上一张" class="sv-btn sv-nav sv-prev" type="button">
-          <svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24"><path d="M15 18l-6-6 6-6" /></svg>
+          <svg
+            aria-hidden="true"
+            fill="none"
+            height="24"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+            width="24"><path d="M15 18l-6-6 6-6"></path></svg
+          >
         </button>
         <button aria-label="下一张" class="sv-btn sv-nav sv-next" type="button">
-          <svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24"><path d="M9 18l6-6-6-6" /></svg>
+          <svg
+            aria-hidden="true"
+            fill="none"
+            height="24"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+            width="24"><path d="M9 18l6-6-6-6"></path></svg
+          >
         </button>
         <figcaption class="sv-cap">
           <span aria-live="polite" class="sv-count"></span>
@@ -368,6 +448,8 @@ const jsonLd = JSON.stringify({
 </Layout>
 
 <script>
+  import { initGalleryLightbox } from '../../lib/gallery-lightbox';
+
   // 两个浮层：大图 lightbox（无故事作品）与作品赏析 storyview（有故事作品）。
   // 均为无依赖渐进增强；故事数据由构建期内联 JSON 提供。
   interface StoryWork {
@@ -378,7 +460,10 @@ const jsonLd = JSON.stringify({
     paras: string[];
   }
 
-  const lightbox = document.querySelector<HTMLElement>('.lightbox');
+  const lightbox = document.querySelector<HTMLDialogElement>('.gl-lightbox');
+  if (!lightbox) {
+    throw new Error('缺少 .gl-lightbox 根节点');
+  }
   const storyview = document.querySelector<HTMLElement>('.cl-storyview');
   const stories: StoryWork[] = JSON.parse(
     document.querySelector<HTMLScriptElement>('script[data-stories]')?.text ?? '[]',
@@ -391,8 +476,13 @@ const jsonLd = JSON.stringify({
     title: btn.dataset.title ?? '',
     author: btn.dataset.author ?? '',
   }));
-  let current = -1;
   let lastFocus: HTMLElement | null = null;
+
+  const lb = initGalleryLightbox({
+    root: lightbox,
+    getSlides: () => slides,
+    captionOf: s => `«${s.title}» @${s.author}`,
+  });
 
   const lockScroll = (locked: boolean) => {
     document.documentElement.style.overflow = locked ? 'hidden' : '';
@@ -412,43 +502,15 @@ const jsonLd = JSON.stringify({
       history.back();
     }
   };
+  // popstate 路径的防回环标记：系统返回键已直接关浮层，引擎 close 事件不再 consume
+  let suppressConsume = false;
 
-  /* —— 大图 lightbox（无故事作品） —— */
-  const renderSlide = () => {
-    const img = lightbox?.querySelector<HTMLImageElement>('.lb-img');
-    const cap = lightbox?.querySelector<HTMLElement>('.lb-cap');
-    const count = lightbox?.querySelector<HTMLElement>('.lb-count');
-    const slide = slides[current];
-    if (!img || !cap || !count || !slide) {return;}
-    img.src = slide.full;
-    img.alt = `《${slide.title}》——${slide.author}作品`;
-    cap.textContent = `«${slide.title}» @${slide.author}`;
-    count.textContent = `${current + 1} / ${slides.length}`;
-  };
-
-  const closeLightbox = (viaHistory = true) => {
-    if (!lightbox || lightbox.hidden) {return;}
-    lightbox.hidden = true;
-    lockScroll(false);
-    lastFocus?.focus();
-    current = -1;
-    if (viaHistory) {consumeOverlayHistory();}
-  };
-
-  const stepLightbox = (delta: number) => {
-    if (current < 0 || slides.length === 0) {return;}
-    current = (current + delta + slides.length) % slides.length;
-    renderSlide();
-  };
-
+  /* —— 大图 lightbox（无故事作品）：共享原生 dialog 引擎 —— */
   const openLightbox = (index: number) => {
-    if (!lightbox) {return;}
-    current = index;
-    renderSlide();
-    lastFocus = document.activeElement as HTMLElement | null;
-    lockScroll(true);
-    lightbox.hidden = false;
-    lightbox.querySelector<HTMLElement>('.lb-close')?.focus();
+    if (!lightbox) {
+      return;
+    }
+    lb.open(index);
     pushOverlayHistory();
   };
 
@@ -457,33 +519,45 @@ const jsonLd = JSON.stringify({
   let svIndex = 0;
 
   const renderStory = () => {
-    if (!storyview || !svWork) {return;}
+    if (!storyview || !svWork) {
+      return;
+    }
     const img = storyview.querySelector<HTMLImageElement>('.sv-img');
     const count = storyview.querySelector<HTMLElement>('.sv-count');
-    if (!img || !count) {return;}
+    if (!img || !count) {
+      return;
+    }
     img.src = svWork.images[svIndex] ?? '';
     img.alt = `《${svWork.title}》——${svWork.author}作品`;
     count.textContent = svWork.images.length > 1 ? `${svIndex + 1} / ${svWork.images.length}` : '';
   };
 
   const closeStory = (viaHistory = true) => {
-    if (!storyview || storyview.hidden) {return;}
+    if (!storyview || storyview.hidden) {
+      return;
+    }
     storyview.hidden = true;
     svWork = null;
     lockScroll(false);
     lastFocus?.focus();
-    if (viaHistory) {consumeOverlayHistory();}
+    if (viaHistory) {
+      consumeOverlayHistory();
+    }
   };
 
   const stepStory = (delta: number) => {
-    if (!svWork) {return;}
+    if (!svWork) {
+      return;
+    }
     svIndex = (svIndex + delta + svWork.images.length) % svWork.images.length;
     renderStory();
   };
 
   const openStory = (idx: number) => {
     const work = stories[idx];
-    if (!storyview || !work) {return;}
+    if (!storyview || !work) {
+      return;
+    }
     svWork = work;
     svIndex = 0;
     storyview.querySelector<HTMLElement>('.sv-award')!.textContent = work.award;
@@ -519,17 +593,13 @@ const jsonLd = JSON.stringify({
       }
     });
   });
-  lightbox?.querySelector('.lb-close')?.addEventListener('click', () => closeLightbox());
-  lightbox?.querySelector('.lb-prev')?.addEventListener('click', () => stepLightbox(-1));
-  lightbox?.querySelector('.lb-next')?.addEventListener('click', () => stepLightbox(1));
-  lightbox?.addEventListener('click', e => {
-    if (e.target === lightbox) {closeLightbox();}
-  });
   storyview?.querySelector('.sv-close')?.addEventListener('click', () => closeStory());
   storyview?.querySelector('.sv-prev')?.addEventListener('click', () => stepStory(-1));
   storyview?.querySelector('.sv-next')?.addEventListener('click', () => stepStory(1));
   storyview?.addEventListener('click', e => {
-    if (e.target === storyview) {closeStory();}
+    if (e.target === storyview) {
+      closeStory();
+    }
   });
   window.addEventListener('popstate', () => {
     overlayHistoryPushed = false;
@@ -538,23 +608,30 @@ const jsonLd = JSON.stringify({
       svWork = null;
     }
     if (lightbox) {
-      lightbox.hidden = true;
-      current = -1;
+      // 系统返回键路径：不再走 consume（避免 history.back 回环）
+      suppressConsume = true;
+      lb.close();
+      suppressConsume = false;
     }
     lockScroll(false);
     lastFocus?.focus();
   });
+  // 引擎关灯箱（关闭按钮/Esc/背景点按）→ 出栈；popstate 路径由 suppress 跳过
+  lightbox.addEventListener('close', () => {
+    if (!suppressConsume) {
+      consumeOverlayHistory();
+    }
+  });
   document.addEventListener('keydown', e => {
-    const lbOpen = lightbox && !lightbox.hidden;
-    const svOpen = storyview && !storyview.hidden;
-    if (!lbOpen && !svOpen) {return;}
+    if (!storyview || storyview.hidden || !svWork) {
+      return;
+    }
     if (e.key === 'Escape') {
-      if (lbOpen) {closeLightbox();}
-      if (svOpen) {closeStory();}
+      closeStory();
     } else if (e.key === 'ArrowRight') {
-      lbOpen ? stepLightbox(1) : stepStory(1);
+      stepStory(1);
     } else if (e.key === 'ArrowLeft') {
-      lbOpen ? stepLightbox(-1) : stepStory(-1);
+      stepStory(-1);
     }
   });
 </script>
@@ -1355,120 +1432,7 @@ const jsonLd = JSON.stringify({
     border-radius: 4px;
   }
 
-  /* —— Lightbox（与 GalleryStory 同款深底） —— */
-  .lightbox {
-    position: fixed;
-    inset: 0;
-    z-index: 1010;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: rgba(12, 12, 18, 0.92);
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
-    animation: lb-fade 0.25s ease-out;
-  }
-
-  .lightbox[hidden] {
-    display: none;
-  }
-
-  @keyframes lb-fade {
-    from {
-      opacity: 0;
-    }
-
-    to {
-      opacity: 1;
-    }
-  }
-
-  .lb-stage {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    margin: 0 64px;
-    max-width: 100%;
-  }
-
-  .lb-img {
-    display: block;
-    max-width: min(92vw, 1400px);
-    max-height: 80vh;
-    width: auto;
-    height: auto;
-    border-radius: 2px;
-  }
-
-  .lb-cap {
-    margin-top: 16px;
-    font-family: var(--font-serif-song);
-    font-size: 14px;
-    letter-spacing: 0.08em;
-    color: rgba(255, 255, 255, 0.82);
-    text-align: center;
-  }
-
-  .lb-count {
-    position: absolute;
-    top: 22px;
-    left: 50%;
-    transform: translateX(-50%);
-    margin: 0;
-    font-family: var(--font-archivo);
-    font-size: 12px;
-    letter-spacing: 0.2em;
-    color: rgba(255, 255, 255, 0.6);
-  }
-
-  .lb-btn {
-    position: absolute;
-    z-index: 2;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 44px;
-    height: 44px;
-    padding: 0;
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.08);
-    color: #fff;
-    cursor: pointer;
-    transition: background 0.2s ease;
-  }
-
-  .lb-btn:hover {
-    background: rgba(255, 255, 255, 0.18);
-  }
-
-  .lb-btn:focus-visible {
-    outline: 2px solid var(--link);
-    outline-offset: 4px;
-  }
-
-  .lb-close {
-    top: 18px;
-    right: 18px;
-  }
-
-  .lb-prev {
-    left: 18px;
-    top: 50%;
-    transform: translateY(-50%);
-  }
-
-  .lb-next {
-    right: 18px;
-    top: 50%;
-    transform: translateY(-50%);
-  }
-
   @media (prefers-reduced-motion: reduce) {
-    .lightbox {
-      animation: none;
-    }
-
     .cl-storyview {
       animation: none;
     }
@@ -1520,21 +1484,6 @@ const jsonLd = JSON.stringify({
     .pager-right {
       text-align: left;
       align-items: flex-start;
-    }
-
-    .lb-prev,
-    .lb-next {
-      top: auto;
-      bottom: 18px;
-      transform: none;
-    }
-
-    .lb-stage {
-      margin: 0 12px;
-    }
-
-    .lb-count {
-      top: 26px;
     }
   }
 </style>
