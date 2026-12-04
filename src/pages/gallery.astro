@@ -16,7 +16,7 @@ import Layout from '../layouts/Layout.astro';
 import Navigation from '../components/Navigation.astro';
 import Footer from '../components/Footer.astro';
 import '../styles/gallery-lightbox.css';
-import { archiveOrdered, thumbOf, type GalleryImage } from '@/data/gallery';
+import { archiveOrdered, thumb480Of, thumbOf, type GalleryImage } from '@/data/gallery';
 
 const ordered = archiveOrdered();
 const capOf = (img: GalleryImage) =>
@@ -66,7 +66,9 @@ const altOf = (img: GalleryImage) => `${img.alt}（作者：${img.author}）`;
                 decoding="async"
                 height={img.h}
                 loading="lazy"
+                sizes="(max-width: 560px) 92vw, (max-width: 1023px) 44vw, 34vw"
                 src={thumbOf(img)}
+                srcset={`${thumb480Of(img)} 480w, ${thumbOf(img)} 960w`}
                 width={img.w}
               />
             </button>
@@ -81,28 +83,57 @@ const altOf = (img: GalleryImage) => `${img.alt}（作者：${img.author}）`;
 
   <Footer />
 
-  <div aria-label="查看大图" aria-modal="true" class="gl-lightbox" hidden role="dialog">
+  <dialog aria-label="查看大图" class="gl-lightbox">
     <button aria-label="关闭图片查看器" class="gl-btn gl-close" type="button">
-      <svg aria-hidden="true" fill="none" height="22" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewBox="0 0 24 24" width="22"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
+      <svg
+        aria-hidden="true"
+        fill="none"
+        height="22"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-width="2"
+        viewBox="0 0 24 24"
+        width="22"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg
+      >
     </button>
     <button aria-label="下一张作品" class="gl-btn gl-next" type="button">
-      <svg aria-hidden="true" fill="none" height="26" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="26"><path d="M9 18l6-6-6-6" /></svg>
+      <svg
+        aria-hidden="true"
+        fill="none"
+        height="26"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="2"
+        viewBox="0 0 24 24"
+        width="26"><path d="M9 18l6-6-6-6"></path></svg
+      >
     </button>
     <figure class="gl-stage">
       <img alt="" class="gl-img" decoding="async" />
       <figcaption class="gl-cap"><span class="gl-cap-text"></span></figcaption>
     </figure>
     <button aria-label="上一张作品" class="gl-btn gl-prev" type="button">
-      <svg aria-hidden="true" fill="none" height="26" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="26"><path d="M15 18l-6-6 6-6" /></svg>
+      <svg
+        aria-hidden="true"
+        fill="none"
+        height="26"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="2"
+        viewBox="0 0 24 24"
+        width="26"><path d="M15 18l-6-6 6-6"></path></svg
+      >
     </button>
     <p aria-live="polite" class="gl-count"></p>
-  </div>
+  </dialog>
 </Layout>
 
 <script>
   import { initGalleryLightbox } from '@/lib/gallery-lightbox';
 
-  const lightbox = document.querySelector<HTMLElement>('.gl-lightbox');
+  const lightbox = document.querySelector<HTMLDialogElement>('.gl-lightbox');
   const wall = document.querySelector<HTMLElement>('.arch-wall');
   const figures = [...(wall?.querySelectorAll<HTMLElement>('.arch-item') ?? [])];
 
@@ -208,9 +239,7 @@ const altOf = (img: GalleryImage) => `${img.alt}（作者：${img.author}）`;
     border: 0;
     background: transparent;
     cursor: pointer;
-    --shot-shadow:
-      0 1px 2px rgba(8, 41, 74, 0.08),
-      0 10px 26px -10px rgba(8, 41, 74, 0.18);
+    --shot-shadow: 0 1px 2px rgba(8, 41, 74, 0.08), 0 10px 26px -10px rgba(8, 41, 74, 0.18);
     box-shadow: var(--shot-shadow);
     transition:
       box-shadow 0.4s ease,
@@ -232,9 +261,7 @@ const altOf = (img: GalleryImage) => `${img.alt}（作者：${img.author}）`;
   }
 
   :global(.dark) .shot {
-    --shot-shadow:
-      0 1px 3px rgba(0, 0, 0, 0.45),
-      0 10px 26px -10px rgba(0, 0, 0, 0.5);
+    --shot-shadow: 0 1px 3px rgba(0, 0, 0, 0.45), 0 10px 26px -10px rgba(0, 0, 0, 0.5);
   }
 
   .shot:focus-visible {
@@ -245,15 +272,11 @@ const altOf = (img: GalleryImage) => `${img.alt}（作者：${img.author}）`;
   @media (hover: hover) {
     .arch-item:hover .shot {
       transform: translateY(-3px);
-      --shot-shadow:
-        0 2px 4px rgba(8, 41, 74, 0.08),
-        0 20px 40px -12px rgba(8, 41, 74, 0.26);
+      --shot-shadow: 0 2px 4px rgba(8, 41, 74, 0.08), 0 20px 40px -12px rgba(8, 41, 74, 0.26);
     }
 
     :global(.dark) .arch-item:hover .shot {
-      --shot-shadow:
-        0 2px 5px rgba(0, 0, 0, 0.45),
-        0 20px 40px -12px rgba(0, 0, 0, 0.6);
+      --shot-shadow: 0 2px 5px rgba(0, 0, 0, 0.45), 0 20px 40px -12px rgba(0, 0, 0, 0.6);
     }
   }
 
