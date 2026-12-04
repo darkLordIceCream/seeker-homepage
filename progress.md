@@ -3003,3 +3003,24 @@ shadcn 变量名上直接换值为 Seeker 色板 + 新增 --seeker-navy/blue/sky
 - 遗留：GalleryStory 与 LightChasingYear 两份手写灯箱并入共享引擎（下一批，需图注格式参数化：«title»
   @author）；welfare GalleryWall 已是 dialog 不动；
   **合并等用户目验**（灯箱重构单独排期的既定约定）
+
+### 2026-12-04 · 灯箱重构第 2 步：GalleryStory + LightChasingYear 并入共享 dialog 引擎（refactor/lightbox-dialog-p2，PR 待目验合并）
+
+- 三份手写灯箱合一收官：十月期详情页与追光之旅年度页的灯箱迁移到
+  `lib/gallery-lightbox.ts`（与门厅/档案馆同引擎）；引擎新增 `captionOf`
+  可选参数保住两页的 «title» @author 图注格式（编辑语言，裁决保留）
+- LightChasingYear 特有项原样保留：pushState 三态闭环（开灯箱压栈 → 移动端返回键只关浮层不退页）；防回环改为 popstate 直接关两浮层（suppress 标记）+ 页面监听 dialog
+  `close`
+  事件做 consume；storyview（第二浮层）保持手写，键盘监听拆分（引擎管 dialog 键盘，storyview 自留 Esc/←→ 且守卫可见性）
+- 顺手修复（第一批已上线的真 bug）：Chromium
+  UA 给 dialog 写死 fit-content，共享 CSS 只有 inset:0 拉不开 → 容器只到内容宽（502px）、右侧漏页面；补
+  `width/height:100% + max-*:none` 四处灯箱同治（welfare
+  GalleryWall 自带显式宽高无恙）。行为矩阵测不出它，视觉必须单独截图验收
+- LightChasingYear 顶层对 lightbox 做 const+throw 收窄（astro check
+  ts18047/ts2322）
+- 验证：init.sh 全绿 83 页；lint 0 error/136
+  warning 基线持平；残留检查零（lb- 类/lbDebug 调试行/手写引擎块全清）；浏览器实机——GalleryStory 真键矩阵 9/9（«»图注/overflow锁/←→环形/真实 Esc 关+解锁+焦点归还/背景关）；追光页：shutter 分流正确（tile→灯箱 win→storyview）、返回键干净单流程 4/4（压栈 2→3→back 关灯箱→URL 不变不退页）、storyview 回归 3/3（开/翻页/Esc 关不串灯箱）、触屏轻滑 7→8→7、全屏修复后双页双主题截图确认与 gl-* 设计逐值一致
+- 环境坑两则（验证假象甄别）：① 窗口失焦（rAF=0+hasFocus=false）时 close 事件排队任务冻结——close() 调了但 close
+  listener 不跑、overflow 不解锁、真实键盘全失效；hook 原生 close 拿调用栈 +
+  rAF 探测定案为伪影，真键补测须窗口前台。② 秒级连点开关灯箱会触发 history 异步竞态（consume 的 back 未落定时下次 push 被吞）——原手写代码同构固有，人类操作速度不触发，非回归
+- 遗留：追光页真实按键 Esc/←→ 留用户目验（引擎与 GalleryStory 同模块，前台矩阵已证）；**合并等用户目验**（既定约定）

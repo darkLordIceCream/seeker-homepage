@@ -11,6 +11,7 @@ import Layout from '../../layouts/Layout.astro';
 import Navigation from '../Navigation.astro';
 import Footer from '../Footer.astro';
 import { activityImageDims } from '../../lib/activityImageMeta';
+import '../../styles/gallery-lightbox.css';
 
 interface Props {
   article: import('astro:content').CollectionEntry<'activities'>;
@@ -41,13 +42,25 @@ function splitEmotes(caption: string): (string | { name: string })[] {
 
 /** 「7月28日」→「JULY 28」（日期章节英文标注） */
 const MONTHS = [
-  'JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE',
-  'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER',
+  'JANUARY',
+  'FEBRUARY',
+  'MARCH',
+  'APRIL',
+  'MAY',
+  'JUNE',
+  'JULY',
+  'AUGUST',
+  'SEPTEMBER',
+  'OCTOBER',
+  'NOVEMBER',
+  'DECEMBER',
 ] as const;
 
 const enDate = (d: string) => {
   const m = d.match(/^(\d{1,2})月(\d{1,2})日$/);
-  if (!m) {return d;}
+  if (!m) {
+    return d;
+  }
   const month = MONTHS[Number(m[1]) - 1];
   return month ? `${month} ${m[2]}` : d;
 };
@@ -75,8 +88,12 @@ for (const entry of data.entries) {
 }
 
 /** 期数分页：左=下一期（order 更大，无则敬请期待），右=上一期（order 更小，无则已是最早一期） */
-const newer = others.filter(o => o.data.order > data.order).sort((a, b) => a.data.order - b.data.order)[0];
-const older = others.filter(o => o.data.order < data.order).sort((a, b) => b.data.order - a.data.order)[0];
+const newer = others
+  .filter(o => o.data.order > data.order)
+  .sort((a, b) => a.data.order - b.data.order)[0];
+const older = others
+  .filter(o => o.data.order < data.order)
+  .sort((a, b) => b.data.order - a.data.order)[0];
 
 /** meta 行：间隔点挂在各项末尾，折行时行首不会出现孤立「·」 */
 const metaItems = [
@@ -101,7 +118,9 @@ const isStrip = (entry: Entry) => {
 const isSide = (entry: Entry) => {
   const first = entry.images.at(0);
   const dim = first ? activityImageDims(first) : undefined;
-  if (!dim) {return true;}
+  if (!dim) {
+    return true;
+  }
   return dim.h * 5 >= dim.w * 6;
 };
 
@@ -140,14 +159,18 @@ const jsonLd = JSON.stringify({
       <h1 class="hero-title">{data.title} <span class="hero-issue">· {data.issue}</span></h1>
       <p class="hero-dek">{data.subtitle}</p>
       <div class="hero-meta">
-        {metaItems.map((text, i) => (
-          <span class="meta-item">
-            {text}
-            {i < metaItems.length - 1 && (
-              <span aria-hidden="true" class="meta-dot">·</span>
-            )}
-          </span>
-        ))}
+        {
+          metaItems.map((text, i) => (
+            <span class="meta-item">
+              {text}
+              {i < metaItems.length - 1 && (
+                <span aria-hidden="true" class="meta-dot">
+                  ·
+                </span>
+              )}
+            </span>
+          ))
+        }
       </div>
       {data.quote && <p class="hero-quote">「{data.quote}」</p>}
     </header>
@@ -171,72 +194,82 @@ const jsonLd = JSON.stringify({
     </div>
 
     <section aria-label="本期作品" class="story-gallery">
-      {groups.map(group => (
-        <div class="date-chapter">
-          {(group.date || group.group) && (
-            <h2 class="chapter-divider">
-              {group.date && <span class="chapter-zh">{group.date}</span>}
-              {group.group && <span class="chapter-zh">{group.group}</span>}
-              {group.dateEn && <span class="chapter-en">{group.dateEn}</span>}
-            </h2>
-          )}
-          {group.items.map(entry => (
-            <figure class:list={['story-item', itemVariant(entry), { 'story-item--multi': entry.images.length > 1 }]}>
-              <span class="item-media" style={`--cols: ${entry.images.length}`}>
-                {entry.images.map((img, j) => {
-                  const dim = activityImageDims(img);
-                  return (
-                    <button
-                      aria-label={entry.title ? `查看大图：《${entry.title}》` : '查看大图'}
-                      class="item-shutter"
-                      data-author={entry.author}
-                      data-full={img}
-                      data-title={entry.title ?? ''}
-                      type="button"
-                    >
-                      <img
-                        alt={entry.title
-                          ? entry.images.length > 1
-                            ? `《${entry.title}》（${j + 1}/${entry.images.length}）——${entry.author}作品`
-                            : `《${entry.title}》——${entry.author}作品`
-                          : `${entry.author}作品`}
-                        decoding="async"
-                        height={dim?.h}
-                        loading="lazy"
-                        src={img}
-                        width={dim?.w}
-                      />
-                    </button>
-                  );
-                })}
-              </span>
-              <figcaption class="item-label">
-                {entry.title && <span class="item-title">«{entry.title}»</span>}
-                {entry.caption && (
-                  <p class="item-caption">
-                    {splitEmotes(entry.caption).map(seg =>
-                      typeof seg === 'string' ? (
-                        seg
-                      ) : (
+      {
+        groups.map(group => (
+          <div class="date-chapter">
+            {(group.date || group.group) && (
+              <h2 class="chapter-divider">
+                {group.date && <span class="chapter-zh">{group.date}</span>}
+                {group.group && <span class="chapter-zh">{group.group}</span>}
+                {group.dateEn && <span class="chapter-en">{group.dateEn}</span>}
+              </h2>
+            )}
+            {group.items.map(entry => (
+              <figure
+                class:list={[
+                  'story-item',
+                  itemVariant(entry),
+                  { 'story-item--multi': entry.images.length > 1 },
+                ]}
+              >
+                <span class="item-media" style={`--cols: ${entry.images.length}`}>
+                  {entry.images.map((img, j) => {
+                    const dim = activityImageDims(img);
+                    return (
+                      <button
+                        aria-label={entry.title ? `查看大图：《${entry.title}》` : '查看大图'}
+                        class="item-shutter"
+                        data-author={entry.author}
+                        data-full={img}
+                        data-title={entry.title ?? ''}
+                        type="button"
+                      >
                         <img
-                          alt={seg.name}
-                          class="item-emote"
+                          alt={
+                            entry.title
+                              ? entry.images.length > 1
+                                ? `《${entry.title}》（${j + 1}/${entry.images.length}）——${entry.author}作品`
+                                : `《${entry.title}》——${entry.author}作品`
+                              : `${entry.author}作品`
+                          }
                           decoding="async"
-                          height="28"
+                          height={dim?.h}
                           loading="lazy"
-                          src={`${EMOTE_BASE}${seg.name}.webp`}
-                          width="28"
+                          src={img}
+                          width={dim?.w}
                         />
-                      ),
-                    )}
-                  </p>
-                )}
-                <span class="item-author">@{entry.author}</span>
-              </figcaption>
-            </figure>
-          ))}
-        </div>
-      ))}
+                      </button>
+                    );
+                  })}
+                </span>
+                <figcaption class="item-label">
+                  {entry.title && <span class="item-title">«{entry.title}»</span>}
+                  {entry.caption && (
+                    <p class="item-caption">
+                      {splitEmotes(entry.caption).map(seg =>
+                        typeof seg === 'string' ? (
+                          seg
+                        ) : (
+                          <img
+                            alt={seg.name}
+                            class="item-emote"
+                            decoding="async"
+                            height="28"
+                            loading="lazy"
+                            src={`${EMOTE_BASE}${seg.name}.webp`}
+                            width="28"
+                          />
+                        ),
+                      )}
+                    </p>
+                  )}
+                  <span class="item-author">@{entry.author}</span>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        ))
+      }
     </section>
 
     <section aria-label="尾声" class="story-coda">
@@ -245,55 +278,67 @@ const jsonLd = JSON.stringify({
       </div>
       {data.poem && <blockquote class="story-poem">{data.poem}</blockquote>}
 
-      {data.committeeImage && (
-        <figure class="committee-figure">
-          <img
-            alt="Seeker追光者——成员作品照片墙"
-            decoding="async"
-            height={activityImageDims(data.committeeImage)?.h}
-            loading="lazy"
-            src={data.committeeImage}
-            width={activityImageDims(data.committeeImage)?.w}
-          />
-        </figure>
-      )}
+      {
+        data.committeeImage && (
+          <figure class="committee-figure">
+            <img
+              alt="Seeker追光者——成员作品照片墙"
+              decoding="async"
+              height={activityImageDims(data.committeeImage)?.h}
+              loading="lazy"
+              src={data.committeeImage}
+              width={activityImageDims(data.committeeImage)?.w}
+            />
+          </figure>
+        )
+      }
 
-      {data.committee && (
-        <footer class="committee-credit">
-          <p class="credit-name">{data.committee.name}</p>
-          <p class="credit-team">策划团队 {data.committee.team}</p>
-        </footer>
-      )}
+      {
+        data.committee && (
+          <footer class="committee-credit">
+            <p class="credit-name">{data.committee.name}</p>
+            <p class="credit-team">策划团队 {data.committee.team}</p>
+          </footer>
+        )
+      }
 
       <nav aria-label="期数跳转" class="edition-pager">
         <div class="pager-slot">
-          {older ? (
-            <a class="pager-card" href={`/activities/${older.id}/`}>
-              <span class="pager-kicker">← 上一期 PREVIOUS ISSUE</span>
-              <strong class="pager-title">{older.data.title} · {older.data.issue}</strong>
-              <span class="pager-sub">{older.data.subtitle}</span>
-            </a>
-          ) : (
-            <div aria-disabled="true" class="pager-card is-empty">
-              <span class="pager-kicker">← 上一期 PREVIOUS ISSUE</span>
-              <strong class="pager-title">已是最早一期</strong>
-            </div>
-          )}
+          {
+            older ? (
+              <a class="pager-card" href={`/activities/${older.id}/`}>
+                <span class="pager-kicker">← 上一期 PREVIOUS ISSUE</span>
+                <strong class="pager-title">
+                  {older.data.title} · {older.data.issue}
+                </strong>
+                <span class="pager-sub">{older.data.subtitle}</span>
+              </a>
+            ) : (
+              <div aria-disabled="true" class="pager-card is-empty">
+                <span class="pager-kicker">← 上一期 PREVIOUS ISSUE</span>
+                <strong class="pager-title">已是最早一期</strong>
+              </div>
+            )
+          }
         </div>
         <div class="pager-slot">
-          {newer ? (
-            <a class="pager-card pager-right" href={`/activities/${newer.id}/`}>
-              <span class="pager-kicker">下一期 NEXT ISSUE →</span>
-              <strong class="pager-title">{newer.data.title} · {newer.data.issue}</strong>
-              <span class="pager-sub">{newer.data.subtitle}</span>
-            </a>
-          ) : (
-            <div aria-disabled="true" class="pager-card is-empty pager-right">
-              <span class="pager-kicker">下一期 NEXT ISSUE →</span>
-              <strong class="pager-title">敬请期待</strong>
-              <span class="pager-sub">新一期筹备中</span>
-            </div>
-          )}
+          {
+            newer ? (
+              <a class="pager-card pager-right" href={`/activities/${newer.id}/`}>
+                <span class="pager-kicker">下一期 NEXT ISSUE →</span>
+                <strong class="pager-title">
+                  {newer.data.title} · {newer.data.issue}
+                </strong>
+                <span class="pager-sub">{newer.data.subtitle}</span>
+              </a>
+            ) : (
+              <div aria-disabled="true" class="pager-card is-empty pager-right">
+                <span class="pager-kicker">下一期 NEXT ISSUE →</span>
+                <strong class="pager-title">敬请期待</strong>
+                <span class="pager-sub">新一期筹备中</span>
+              </div>
+            )
+          }
         </div>
       </nav>
     </section>
@@ -303,35 +348,78 @@ const jsonLd = JSON.stringify({
     </footer>
 
     <button aria-label="回到顶部" class="back-top" data-back-top hidden>
-      <svg aria-hidden="true" fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="20"><path d="M12 19V5" /><path d="m5 12 7-7 7 7" /></svg>
+      <svg
+        aria-hidden="true"
+        fill="none"
+        height="20"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="2"
+        viewBox="0 0 24 24"
+        width="20"><path d="M12 19V5"></path><path d="m5 12 7-7 7 7"></path></svg
+      >
     </button>
   </main>
 
-  <div aria-label="查看大图" aria-modal="true" class="lightbox" hidden role="dialog">
-    <button aria-label="关闭大图" class="lb-btn lb-close" type="button">
-      <svg aria-hidden="true" fill="none" height="22" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewBox="0 0 24 24" width="22"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
+  <dialog aria-label="查看大图" class="gl-lightbox">
+    <button aria-label="关闭大图" class="gl-btn gl-close" type="button">
+      <svg
+        aria-hidden="true"
+        fill="none"
+        height="22"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-width="2"
+        viewBox="0 0 24 24"
+        width="22"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg
+      >
     </button>
-    <button aria-label="下一张" class="lb-btn lb-next" type="button">
-      <svg aria-hidden="true" fill="none" height="26" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="26"><path d="M9 18l6-6-6-6" /></svg>
+    <button aria-label="下一张" class="gl-btn gl-next" type="button">
+      <svg
+        aria-hidden="true"
+        fill="none"
+        height="26"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="2"
+        viewBox="0 0 24 24"
+        width="26"><path d="M9 18l6-6-6-6"></path></svg
+      >
     </button>
-    <figure class="lb-stage">
-      <img alt="" class="lb-img" decoding="async" />
-      <figcaption class="lb-cap"></figcaption>
+    <figure class="gl-stage">
+      <img alt="" class="gl-img" decoding="async" />
+      <figcaption class="gl-cap"><span class="gl-cap-text"></span></figcaption>
     </figure>
-    <button aria-label="上一张" class="lb-btn lb-prev" type="button">
-      <svg aria-hidden="true" fill="none" height="26" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="26"><path d="M15 18l-6-6 6-6" /></svg>
+    <button aria-label="上一张" class="gl-btn gl-prev" type="button">
+      <svg
+        aria-hidden="true"
+        fill="none"
+        height="26"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="2"
+        viewBox="0 0 24 24"
+        width="26"><path d="M9 18l6-6-6-6"></path></svg
+      >
     </button>
-    <p aria-live="polite" class="lb-count"></p>
-  </div>
+    <p aria-live="polite" class="gl-count"></p>
+  </dialog>
 
   <Footer />
 </Layout>
 
 <script>
+  import { initGalleryLightbox } from '../../lib/gallery-lightbox';
+
   // 阅读进度条：scroll 驱动 scaleX（长画廊页的进度指示）
   const bar = document.querySelector<HTMLElement>('.story-progress');
   const onScroll = () => {
-    if (!bar) {return;}
+    if (!bar) {
+      return;
+    }
     const max = document.documentElement.scrollHeight - window.innerHeight;
     bar.style.setProperty('--p', String(max > 0 ? window.scrollY / max : 0));
   };
@@ -361,7 +449,9 @@ const jsonLd = JSON.stringify({
   const backTop = document.querySelector<HTMLButtonElement>('[data-back-top]');
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const onScrollTop = () => {
-    if (!backTop) {return;}
+    if (!backTop) {
+      return;
+    }
     backTop.hidden = window.scrollY <= window.innerHeight * 1.5;
   };
   window.addEventListener('scroll', onScrollTop, { passive: true });
@@ -370,70 +460,23 @@ const jsonLd = JSON.stringify({
     window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
   });
 
-  // Lightbox 看大图：点击照片全屏浏览，Esc 关闭、←→ 切换（渐进增强，无依赖）
-  const lightbox = document.querySelector<HTMLElement>('.lightbox');
+  // Lightbox 看大图：共享原生 dialog 引擎（showModal：顶层渲染/焦点圈禁/Esc 原生）
+  const lightbox = document.querySelector<HTMLDialogElement>('.gl-lightbox');
   const shutters = [...document.querySelectorAll<HTMLButtonElement>('.item-shutter')];
   const slides = shutters.map(btn => ({
     full: btn.dataset.full ?? '',
     title: btn.dataset.title ?? '',
     author: btn.dataset.author ?? '',
   }));
-  let current = -1;
-  let lastFocus: HTMLElement | null = null;
 
-  const renderSlide = () => {
-    const img = lightbox?.querySelector<HTMLImageElement>('.lb-img');
-    const cap = lightbox?.querySelector<HTMLElement>('.lb-cap');
-    const count = lightbox?.querySelector<HTMLElement>('.lb-count');
-    const slide = slides[current];
-    if (!img || !cap || !count || !slide) {return;}
-    img.src = slide.full;
-    img.alt = slide.title ? `《${slide.title}》——${slide.author}作品` : `${slide.author}作品`;
-    cap.textContent = slide.title ? `«${slide.title}» @${slide.author}` : `@${slide.author}`;
-    count.textContent = `${current + 1} / ${slides.length}`;
-  };
-
-  const openLightbox = (index: number) => {
-    if (!lightbox) {return;}
-    current = index;
-    renderSlide();
-    lastFocus = document.activeElement as HTMLElement | null;
-    // 锁定 html 滚动（overflow 方案天然保留滚动位置，body fixed 会与全局 smooth 滚动互扰）
-    document.documentElement.style.overflow = 'hidden';
-    lightbox.hidden = false;
-    lightbox.querySelector<HTMLElement>('.lb-close')?.focus();
-  };
-
-  const closeLightbox = () => {
-    if (!lightbox) {return;}
-    lightbox.hidden = true;
-    document.documentElement.style.overflow = '';
-    lastFocus?.focus();
-    current = -1;
-  };
-
-  const step = (delta: number) => {
-    if (current < 0 || slides.length === 0) {return;}
-    current = (current + delta + slides.length) % slides.length;
-    renderSlide();
-  };
-
-  shutters.forEach((btn, i) => {
-    btn.addEventListener('click', () => openLightbox(i));
-  });
-  lightbox?.querySelector('.lb-close')?.addEventListener('click', closeLightbox);
-  lightbox?.querySelector('.lb-prev')?.addEventListener('click', () => step(-1));
-  lightbox?.querySelector('.lb-next')?.addEventListener('click', () => step(1));
-  // 点背景关闭（点在 stage 图片/按钮上不关）
-  lightbox?.addEventListener('click', e => {
-    if (e.target === lightbox) {closeLightbox();}
-  });
-  document.addEventListener('keydown', e => {
-    if (current < 0) {return;}
-    if (e.key === 'Escape') {closeLightbox();}
-    else if (e.key === 'ArrowRight') {step(1);}
-    else if (e.key === 'ArrowLeft') {step(-1);}
-  });
+  if (lightbox) {
+    const lb = initGalleryLightbox({
+      root: lightbox,
+      getSlides: () => slides,
+      captionOf: s => (s.title ? `«${s.title}» @${s.author}` : `@${s.author}`),
+    });
+    shutters.forEach((btn, i) => btn.addEventListener('click', () => lb.open(i)));
+  }
 </script>
 
 <style>
@@ -973,139 +1016,6 @@ const jsonLd = JSON.stringify({
   .back-top:focus-visible {
     outline: 2px solid var(--link);
     outline-offset: 4px;
-  }
-
-  /* —— Lightbox —— */
-  .lightbox {
-    position: fixed;
-    inset: 0;
-    z-index: 1010;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    /* 沉浸式深底：与主题无关，看图优先 */
-    background: rgba(12, 12, 18, 0.92);
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
-    animation: lb-fade 0.25s ease-out;
-  }
-
-  .lightbox[hidden] {
-    display: none;
-  }
-
-  @keyframes lb-fade {
-    from {
-      opacity: 0;
-    }
-
-    to {
-      opacity: 1;
-    }
-  }
-
-  .lb-stage {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    margin: 0 64px;
-    max-width: 100%;
-  }
-
-  .lb-img {
-    display: block;
-    max-width: min(92vw, 1400px);
-    max-height: 80vh;
-    width: auto;
-    height: auto;
-    border-radius: 2px;
-  }
-
-  .lb-cap {
-    margin-top: 16px;
-    font-family: var(--font-serif-song);
-    font-size: 14px;
-    letter-spacing: 0.08em;
-    color: rgba(255, 255, 255, 0.82);
-    text-align: center;
-  }
-
-  .lb-count {
-    position: absolute;
-    top: 22px;
-    left: 50%;
-    transform: translateX(-50%);
-    margin: 0;
-    font-family: var(--font-archivo);
-    font-size: 12px;
-    letter-spacing: 0.2em;
-    color: rgba(255, 255, 255, 0.6);
-  }
-
-  .lb-btn {
-    position: absolute;
-    z-index: 2;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 44px;
-    height: 44px;
-    padding: 0;
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.08);
-    color: #fff;
-    cursor: pointer;
-    transition: background 0.2s ease;
-  }
-
-  .lb-btn:hover {
-    background: rgba(255, 255, 255, 0.18);
-  }
-
-  .lb-btn:focus-visible {
-    outline: 2px solid var(--link);
-    outline-offset: 4px;
-  }
-
-  .lb-close {
-    top: 18px;
-    right: 18px;
-  }
-
-  .lb-prev {
-    left: 18px;
-    top: 50%;
-    transform: translateY(-50%);
-  }
-
-  .lb-next {
-    right: 18px;
-    top: 50%;
-    transform: translateY(-50%);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .lightbox {
-      animation: none;
-    }
-  }
-
-  @media (max-width: 700px) {
-    .lb-prev,
-    .lb-next {
-      top: auto;
-      bottom: 18px;
-      transform: none;
-    }
-
-    .lb-stage {
-      margin: 0 12px;
-    }
-
-    .lb-count {
-      top: 26px;
-    }
   }
 
   /* —— 条目入场（Scroll-Triggered Storytelling）—— */

@@ -41,6 +41,8 @@ export interface GalleryLightboxOptions {
   getSlides: () => readonly LightboxSlide[];
   /** 提供时，图注下显示「在档案馆查看 →」链接 */
   archiveHref?: string;
+  /** 图注格式化（缺省：《title》 @author / series · @author / @author 三分支） */
+  captionOf?: (slide: LightboxSlide) => string;
 }
 
 export interface GalleryLightboxHandle {
@@ -53,6 +55,7 @@ export function initGalleryLightbox({
   root,
   getSlides,
   archiveHref,
+  captionOf,
 }: GalleryLightboxOptions): GalleryLightboxHandle {
   // Portal 到 body：与文档位置解耦（showModal 本身就在顶层渲染，
   // portal 只是让「灯箱挂在哪」这件事继续与页面结构无关）
@@ -76,11 +79,13 @@ export function initGalleryLightbox({
     img.classList.remove('gl-img--error');
     img.src = slide.full;
     img.alt = slide.title ? `《${slide.title}》——${slide.author}作品` : `${slide.author}作品`;
-    capText.textContent = slide.title
-      ? `《${slide.title}》 @${slide.author}`
-      : slide.series
-        ? `${slide.series} · @${slide.author}`
-        : `@${slide.author}`;
+    capText.textContent = captionOf
+      ? captionOf(slide)
+      : slide.title
+        ? `《${slide.title}》 @${slide.author}`
+        : slide.series
+          ? `${slide.series} · @${slide.author}`
+          : `@${slide.author}`;
     count.textContent = `${current + 1} / ${getSlides().length}`;
   };
 
