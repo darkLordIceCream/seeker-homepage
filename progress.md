@@ -3032,3 +3032,22 @@ shadcn 变量名上直接换值为 Seeker 色板 + 新增 --seeker-navy/blue/sky
 - 修：两处灯箱 prev path →
   `M15 18l-6-6 6-6`（与门厅/档案馆一致）；浏览器断言 + 截图确认四组按钮（双页灯箱 +
   storyview）方向与位置全对
+
+### 2026-12-17 · 正式官网切换至 Workers
+
+- 基于线上 main
+  d34926a 建本地 refactor/homepage-workers，保持 Astro 静态站。seeker-homepage
+  Worker 以精确主机路由接管 seeker追光者.club/*，不含子域名。原 Pages 自定义域名和 DNS 保留。问卷仍在独立预览，无正式库绑定。
+- 本地 init.sh 全绿，83 页，lint 原有 136 警告。Worker 独立地址与 .club 切换后分别验证 83 页标题和画廊数据。/gallery 补斜杠为 307，Pages 仍为 308。
+- 发布需在含此配置的正式站代码上先 pnpm run
+  build，确认 dist 不含试用问卷，再用 wrangler deploy。GitHub
+  main 目前只自动更新 Pages，Workers 尚未接入自动部署。回退时移除主域名 Worker
+  Route，并同步移除配置中的 routes，保留 Pages 与 DNS。回退前核对 Pages 版本。
+
+### 2026-12-17 · 正式官网接入 Workers Builds
+
+- 已在 Cloudflare 将 seeker-homepage 连接到 darkLordIceCream/seeker-homepage 的 main，构建使用 pnpm
+  run build，发布前检查 wrangler.toml，锁定 Wrangler
+  4.108.0。关闭 Workers 非生产分支构建，保留原 Pages
+  Git 集成。未合入问卷及试用数据。
+- 通过本地 init.sh 后以本次 PR 合并触发首次自动发布，线上结果以对应提交的构建记录为准。

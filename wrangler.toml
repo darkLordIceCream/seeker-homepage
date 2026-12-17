@@ -1,0 +1,8 @@
+name = "seeker-homepage"
+compatibility_date = "2026-06-01"
+workers_dev = true
+routes = [{ pattern = "xn--seeker-ng2jm403afb4a.club/*", zone_name = "xn--seeker-ng2jm403afb4a.club" }]
+
+[assets]
+directory = "./dist"
+not_found_handling = "single-page-application"
