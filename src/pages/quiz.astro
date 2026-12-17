@@ -1,84 +1,111 @@
 ---
 import Layout from '@/layouts/Layout.astro';
-import { questions } from '@/lib/quiz/model';
+import profiles from '@/data/quiz/profiles.json';
 ---
 
-<Layout description="四道模拟题，看看你和朋友拍照时有多少共同偏好。" title="摄影搭档测试 · Seeker">
+<Layout description="同一个路口，你会先拍什么？" title="你是哪种摄影人格？ · SEEKER">
   <meta content="noindex,nofollow" name="robots" slot="head" />
   <main id="main-content">
-    <p class="brand">SEEKER　/　试用版　01</p>
-    <h1>一起去拍照吗？</h1>
-    <p>4 道模拟题 · 约 1 分钟</p>
+    <p class="brand">SEEKER　 /　摄影人格　01</p>
+    <h1>你是哪种摄影人格？</h1>
+    <p>20 道情境题　·　约 3 分钟　·　16 种摄影人格</p>
     <p id="notice" role="status">正在读取记录…</p>
     <p id="error" role="alert"></p>
     <form hidden id="gate">
       <label id="access"
-        >内部试用码<input
-          autocomplete="off"
-          id="code"
-          maxlength="64"
-          name="code"
-          required
-          type="text"
-        /></label
+        >内部试用码<input autocomplete="off" id="code" name="code" required type="text" /></label
       >
       <button>开始答题</button>
     </form>
-    <form hidden id="questions">
-      {
-        questions.map((q, i) => (
-          <fieldset>
-            <legend>
-              <span>0{i + 1}</span>
-              {q.title}
-            </legend>
-            <div>
-              {q.options.map((option, n) => (
-                <label>
-                  <input name={q.id} required type="radio" value={n} />
-                  {option}
-                </label>
-              ))}
-            </div>
-          </fieldset>
-        ))
-      }
-      <p>草稿保存在本机。提交后，完整答案和结果存入试用数据库，可随时删除。</p>
-      <button>提交并查看结果</button>
-    </form>
+    <section hidden id="questions">
+      <p>
+        想想最近三次自由拍摄。假设器材、时间和拍摄许可都不是障碍，两张都想拍就选先按快门的那张。
+      </p>
+      <progress aria-label="答题进度" id="progress" max="20"></progress>
+      <fieldset>
+        <legend id="question" tabindex="-1"></legend>
+        <div id="choices"><button id="a"></button><button id="b"></button></div>
+      </fieldset>
+      <button class="plain" id="prev">上一题</button><button hidden id="next">下一题</button>
+      <button class="plain" id="pause">暂时退出</button>
+      <p>
+        进度暂存在本机。提交会将逐题答案、类型、票数和时间保存在试用数据库，直到你删除数据。仅供摄影偏好探索，与官方
+        MBTI 无关。
+      </p>
+      <button hidden id="submit">提交并查看结果</button>
+      <p id="local" role="status"></p>
+    </section>
+    <button hidden id="resume">继续测试</button>
     <section hidden id="result">
-      <h2>我的拍摄偏好</h2>
-      <strong id="scores"></strong>
+      <label>我的答卷 <select id="attempt"></select></label>
+      <h2 id="scores"></h2><p id="nickname"></p><strong id="line"></strong><p id="description"></p>
+      <ul id="votes"></ul>
+      <p id="task"></p><p id="change"></p>
+      <h2 id="partner"></h2><p id="suggest"></p>
       <section hidden id="pair">
-        <h2>与邀请人比一比</h2>
-        <p>按相同答案的比例计算。双方同意分享后，邀请人可见相同比例和共同选项。</p>
-        <label><input id="save" type="checkbox" />保存到双方记录，让对方也能看到</label>
-        <button id="compare">查看匹配结果</button>
-        <p id="report" role="status"></p>
+        <h2>和邀请人比一比</h2>
+        <label
+          ><input id="save" type="checkbox" />共享双方类型、共同偏好和任务，让邀请人也能查看</label
+        >
+        <button id="compare">查看匹配结果</button><p id="report" role="status"></p>
       </section>
-      <h2>邀请朋友</h2>
-      <p>把链接发给朋友，或用另一台设备打开。拿到链接的人都可以参与。</p>
+      <h2>邀请朋友</h2><p>拿到链接的人可以与你这次的类型比对，不会看到逐题答案。</p>
       <button id="share">生成邀请链接</button>
       <div hidden id="link">
-        <input aria-label="邀请链接" id="url" readonly type="text" />
-        <button id="copy">复制链接</button>
-        <button class="plain" id="revoke">撤销邀请</button>
+        <input aria-label="邀请链接" id="url" readonly type="text" /><button id="copy"
+          >复制链接</button
+        ><button class="plain" id="revoke">撤销邀请</button>
       </div>
-      <h2>最近的匹配 <button class="plain" id="refresh">刷新记录</button></h2>
-      <ul id="history"></ul>
+      <h2>本次匹配 <button class="plain" id="refresh">刷新记录</button></h2><ul id="history"></ul>
+      <button id="retry">重新测试</button>
     </section>
+    <details id="gallery">
+      <summary>摄影人格图鉴 · 查看全部 16 型</summary>
+      {
+        Object.entries(profiles).map(([code, t]) => (
+          <details id={code}>
+            <>
+              <summary>
+                {code}　{t.name}
+              </summary>
+              <p>{t.nickname}</p>
+              <strong>{t.line}</strong>
+              <p>{t.description}</p>
+              <p>首拍任务 · {t.task}</p>
+              <p>换个拍法 · {t.change}</p>
+            </>
+          </details>
+        ))
+      }
+    </details>
     <footer>
-      同一浏览器可在 30 天内访问记录。清除 Cookie 后无法找回，云端数据不会自动删除。
-      <button class="plain" hidden id="delete">删除我的数据</button>
+      同一浏览器凭证有效期 30 天。清除 Cookie 后无法找回，云端数据不会自动删除。<button
+        class="plain"
+        hidden
+        id="delete">删除我的数据</button
+      >
     </footer>
-  </main>
-</Layout>
+  </main></Layout
+>
 <script>
-  import { version, type State, type Report } from '@/lib/quiz/model';
+  import {
+    axes,
+    questions,
+    version,
+    calculateResult,
+    compareResults,
+    flip,
+    partner,
+    type State,
+    type Report,
+  } from '@/lib/quiz/model';
+  import profiles from '@/data/quiz/profiles.json';
+  const profile = (code: string) => profiles[code as keyof typeof profiles];
+  const name = (code: string) => `${code} · ${profile(code).name}`;
   const el = (id: string) => {
     const node = document.getElementById(id);
     if (!node) {
-      throw new Error(id);
+      throw Error(id);
     }
     return node;
   };
@@ -86,76 +113,192 @@ import { questions } from '@/lib/quiz/model';
   const show = (id: string, visible: boolean) => {
     el(id).hidden = !visible;
   };
-  const params = new URLSearchParams(location.hash.slice(1));
-  const invite = params.get('invite');
-  const draft = `quiz-${version}`;
-  const form = el('questions') as HTMLFormElement;
-  function answers() {
-    return Object.fromEntries(Array.from(new FormData(form), ([k, v]) => [k, Number(v)]));
+  const invite = new URLSearchParams(location.hash.slice(1)).get('invite');
+  const key = `quiz-${version}`;
+  const select = el('attempt') as HTMLSelectElement;
+  function fresh() {
+    const swaps = axes.map(() => [0, 0, 1, 1, Math.random() < 0.5 ? 0 : 1]);
+    return {
+      id: crypto.randomUUID(),
+      index: 0,
+      answers: [] as number[],
+      order: questions.map(q => {
+        const pool = swaps[q.axis] ?? [];
+        return pool.splice(Math.floor(Math.random() * pool.length), 1)[0] ?? 0;
+      }),
+    };
   }
+  let draft = fresh(),
+    started = false,
+    selected = '',
+    state: State = { ready: false };
   try {
-    const saved = JSON.parse(localStorage.getItem(draft) || '{}');
-    form.querySelectorAll<HTMLInputElement>('input').forEach(i => {
-      i.checked = saved[i.name] === Number(i.value);
-    });
+    const d = JSON.parse(localStorage.getItem(key) || 'null');
+    if (
+      d &&
+      questions[d.index] &&
+      d.order?.length === 20 &&
+      Array.isArray(d.answers) &&
+      d.answers.every((v: number) => v === 0 || v === 1)
+    ) {
+      draft = d;
+      started = true;
+    }
   } catch {
-    /* 草稿不可用时仍可填写 */
+    /* 存储受限 */
   }
-  form.onchange = () => {
-    try {
-      localStorage.setItem(draft, JSON.stringify(answers()));
-    } catch {
-      el('error').textContent = '无法保存草稿，请勿刷新。';
-    }
-  };
   function clear() {
-    form.reset();
+    started = false;
+    draft = fresh();
     try {
-      localStorage.removeItem(draft);
+      localStorage.removeItem(key);
     } catch {
-      /* 无本地存储 */
+      /* 存储受限 */
     }
   }
-  function summary(r: Report) {
-    return `相同选择 ${r.percent}% · ${r.common.join('、') || '每一题都选了不同的答案'}`;
-  }
-  function render(s: State) {
-    show('gate', !s.ready);
-    field('code').value = '';
-    show('questions', s.ready && !s.scores);
-    show('delete', s.ready);
-    show('result', !!s.scores);
-    const valid = s.incoming === 'valid';
-    show('access', !valid);
-    field('code').disabled = valid;
-    el('notice').textContent =
-      s.incoming === 'expired'
-        ? '邀请已失效，请向朋友索取新链接。'
-        : s.incoming === 'self'
-          ? '这是你自己的邀请，请发给朋友。'
-          : valid
-            ? '收到好友邀请，答完即可比对。'
-            : '';
-    if (!s.scores) {
+  function step() {
+    started = true;
+    const { index, answers, order } = draft;
+    const q = questions[index];
+    if (!q) {
       return;
     }
-    el('scores').textContent = s.scores.join(' · ');
-    show('pair', valid);
-    show('share', !s.invite);
-    show('link', !!s.invite);
-    el('copy').textContent = '复制链接';
-    field('url').value = s.invite ? `${location.origin}/quiz/#invite=${s.invite}` : '';
-    el('history').replaceChildren();
-    for (const row of s.history || []) {
-      const item = document.createElement('li');
-      item.textContent = `${
-        new Date(row.created * 1000).toLocaleString() +
-        (row.sent ? ' · 我邀请的朋友' : ' · 邀请我的朋友')
-      } · ${summary(JSON.parse(row.report))}`;
-      el('history').append(item);
+    show('questions', true);
+    show('result', false);
+    show('resume', false);
+    el('question').textContent = `${index + 1} / 20　${q.title}`;
+    (el('progress') as HTMLProgressElement).value = answers.length;
+    ['a', 'b'].forEach((id, n) => {
+      const v = n ^ (order[index] ?? 0);
+      el(id).textContent = (n ? 'B　' : 'A　') + q.options[v];
+      el(id).setAttribute('aria-pressed', String(answers[index] === v));
+      el(id).onclick = () => {
+        answers[index] = v;
+        if (index < 19) {
+          draft.index++;
+        }
+        step();
+      };
+    });
+    show('prev', index > 0);
+    show('next', index < 19 && answers[index] !== undefined);
+    show('submit', index === 19 && answers.length === 20);
+    el('local').textContent = '';
+    try {
+      localStorage.setItem(key, JSON.stringify(draft));
+    } catch {
+      el('error').textContent = '无法在本机保存，请勿刷新。';
     }
+    el('question').focus({ preventScroll: true });
+  }
+  el('prev').onclick = () => {
+    draft.index--;
+    step();
+  };
+  el('next').onclick = () => {
+    draft.index++;
+    step();
+  };
+  el('resume').onclick = step;
+  el('pause').onclick = () => {
+    show('questions', false);
+    show('resume', true);
+    show('result', !!selected);
+  };
+  el('retry').onclick = () => {
+    if (started && !window.confirm('要丢弃未完成的草稿吗？')) {
+      return;
+    }
+    clear();
+    step();
+    window.scrollTo(0, 0);
+  };
+  function summary(r: Report) {
+    return `${name(r.sender)} × ${name(r.guest)}。共 ${r.common.length} 项相同。${
+      r.common.length ? `${r.common.join('、')}。` : ''
+    }${r.task}`;
+  }
+  function render(s: State) {
+    state = s;
+    const valid = s.incoming === 'valid';
+    show('gate', !s.ready);
+    show('access', !valid);
+    field('code').disabled = valid;
+    show('delete', s.ready);
+    el('notice').textContent = valid
+      ? '好友邀请你对照摄影偏好。'
+      : s.incoming === 'self'
+        ? '这是自己的邀请，请发给朋友。'
+        : s.incoming === 'expired'
+          ? '邀请已失效，请索取新链接。'
+          : '';
+    const attempts = s.attempts ?? [];
+    const current = attempts.find(a => a.id === selected) ?? attempts[0];
+    show('result', !!current);
+    show('questions', false);
+    show('resume', s.ready && started && !!current);
+    if (!current) {
+      selected = '';
+      if (s.ready) {
+        step();
+      }
+      return;
+    }
+    selected = current.id;
+    select.replaceChildren(
+      ...attempts.map(
+        a =>
+          new Option(`${new Date(a.submitted * 1000).toLocaleString()} · ${a.scores.code}`, a.id),
+      ),
+    );
+    select.value = selected;
+    const { code, votes } = current.scores;
+    el('scores').textContent = name(code);
+    const t = profile(code);
+    for (const k of ['nickname', 'line', 'description'] as const) {
+      el(k).textContent = t[k];
+    }
+    el('task').textContent = `首拍任务 · ${t.task}`;
+    el('change').textContent = `换个拍法 · ${t.change}`;
+    el('votes').replaceChildren(
+      ...axes.map(({ name: axis, left, right }, i) => {
+        const li = document.createElement('li'),
+          v = votes[i] ?? 0;
+        li.textContent = `${axis}　${left} ${5 - v} ∶ ${v} ${right}`;
+        if (v === 2 || v === 3) {
+          const alt = flip(code, i),
+            button = document.createElement('button');
+          button.className = 'plain';
+          button.textContent = `仅差一票 · ${profile(alt).name}`;
+          button.onclick = () => {
+            for (const id of ['gallery', alt]) {
+              (el(id) as HTMLDetailsElement).open = true;
+            }
+            el(alt).scrollIntoView();
+          };
+          li.append(button);
+        }
+        return li;
+      }),
+    );
+    show('partner', !valid);
+    show('suggest', !valid);
+    el('partner').textContent = `推荐搭子 · ${name(partner(code))}`;
+    el('suggest').textContent = compareResults(code, partner(code)).task ?? '';
+    show('pair', valid);
+    show('link', !!current.invite);
+    show('share', !current.invite);
+    field('url').value = current.invite ? `${location.origin}/quiz/#invite=${current.invite}` : '';
+    el('copy').textContent = '复制链接';
+    el('history').replaceChildren(
+      ...(s.history ?? []).map(row => {
+        const li = document.createElement('li');
+        li.textContent = `${new Date(row.created * 1000).toLocaleString()} · ${summary(row.report)}`;
+        return li;
+      }),
+    );
     if (!s.history?.length) {
-      el('history').textContent = '暂无双方共享的匹配记录。';
+      el('history').textContent = '暂无共享记录';
     }
   }
   let busy = false;
@@ -164,6 +307,7 @@ import { questions } from '@/lib/quiz/model';
       return;
     }
     busy = true;
+    select.disabled = true;
     el('error').textContent = '';
     const buttons = document.querySelectorAll('main button');
     buttons.forEach(b => b.setAttribute('disabled', ''));
@@ -171,7 +315,7 @@ import { questions } from '@/lib/quiz/model';
       const response = await fetch('/api/quiz', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action, version, invite, ...extra }),
+        body: JSON.stringify({ action, version, invite, id: extra.id ?? selected, ...extra }),
       });
       const data = await response.json();
       if (!response.ok) {
@@ -187,17 +331,26 @@ import { questions } from '@/lib/quiz/model';
         return;
       }
       if (action === 'delete' || action === 'submit') {
+        selected = action === 'submit' ? draft.id : '';
         clear();
         el('report').textContent = '';
         field('save').checked = false;
         window.scrollTo(0, 0);
       }
+      if (action === 'state' && typeof extra.id === 'string') {
+        selected = extra.id;
+      }
       render(data);
+      if (action === 'submit') {
+        el('scores').scrollIntoView({ block: 'start', behavior: 'instant' });
+      }
     } catch (e) {
-      el('error').textContent = `${e instanceof Error ? e.message : '请求失败'}，请刷新后重试。`;
+      select.value = state.attempts?.find(a => a.id === selected)?.id ?? '';
+      el('error').textContent = `${e instanceof Error ? e.message : '请求失败'}，请重试。`;
       el('error').scrollIntoView();
     } finally {
       busy = false;
+      select.disabled = false;
       buttons.forEach(b => b.removeAttribute('disabled'));
     }
   }
@@ -207,9 +360,15 @@ import { questions } from '@/lib/quiz/model';
       code: String(new FormData(e.target as HTMLFormElement).get('code') || '').trim(),
     });
   };
-  form.onsubmit = e => {
-    e.preventDefault();
-    void run('submit', { answers: answers() });
+
+  select.onchange = () => {
+    el('report').textContent = '';
+    field('save').checked = false;
+    void run('state', { id: select.value });
+  };
+  el('submit').onclick = () => {
+    el('local').textContent = `本机结果 · ${name(calculateResult(draft.answers).code)}`;
+    void run('submit', { id: draft.id, answers: draft.answers });
   };
   for (const action of ['share', 'revoke']) {
     el(action).onclick = () => {
@@ -241,6 +400,67 @@ import { questions } from '@/lib/quiz/model';
   void run('state');
 </script>
 <style>
+  progress {
+    width: 100%;
+    accent-color: var(--primary);
+    margin-top: 20px;
+  }
+  #choices {
+    display: grid;
+    gap: 12px;
+    margin-top: 16px;
+  }
+  #choices button {
+    text-align: left;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--foreground);
+    padding: 18px;
+    margin: 0;
+  }
+  #choices button[aria-pressed='true'],
+  #choices button:focus-visible {
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+  legend {
+    font-size: clamp(20px, 4vw, 26px);
+    outline: none;
+  }
+  details {
+    margin-top: 24px;
+    padding: 14px 0;
+    border-top: 1px solid var(--border);
+  }
+  details details {
+    margin: 0;
+  }
+  summary {
+    cursor: pointer;
+    padding: 8px 0;
+    font-weight: 600;
+  }
+  select {
+    max-width: 100%;
+    padding: 8px;
+    background: var(--card);
+  }
+  #votes :global(button) {
+    color: var(--primary);
+    text-decoration: underline;
+    padding: 8px;
+  }
+  #votes :global(li) {
+    padding-block: 4px;
+  }
+  #result {
+    margin-top: 24px;
+  }
+  #scores {
+    font-size: 26px;
+  }
+
   main {
     max-width: 44rem;
     margin: auto;
@@ -291,26 +511,6 @@ import { questions } from '@/lib/quiz/model';
   }
   fieldset {
     min-width: 0;
-  }
-  fieldset div {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-  label {
-    display: block;
-  }
-  fieldset label {
-    flex: auto;
-    background: var(--card);
-    padding: 11px;
-    border-radius: 10px;
-    border: 1px solid var(--border);
-    cursor: pointer;
-  }
-  fieldset label:has(:checked) {
-    background: var(--secondary);
-    border-color: var(--primary);
   }
   input {
     accent-color: var(--primary);

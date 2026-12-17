@@ -1,51 +1,42 @@
-export const version = 'sample-1';
-export const questions = [
-  { id: 'subject', title: '这次出门，最想拍什么？', options: ['山野风光', '街头人文', '朋友肖像'] },
-  { id: 'light', title: '更喜欢哪段光线？', options: ['清晨薄雾', '落日余晖', '夜晚灯火'] },
-  {
-    id: 'pace',
-    title: '到达目的地后，你习惯怎么拍？',
-    options: ['定点等光', '沿途抓拍', '按计划打卡'],
-  },
-  {
-    id: 'lens',
-    title: '只能带一支镜头，你选哪支？',
-    options: ['广角看全景', '标准拍日常', '长焦找细节'],
-  },
-];
-export type Answers = Record<string, number>;
-export function valid(input: unknown): input is Answers {
-  if (
-    !input ||
-    typeof input !== 'object' ||
-    Array.isArray(input) ||
-    Object.keys(input).length !== questions.length
-  ) {
-    return false;
+import data from '../../data/quiz/questions.json' with { type: 'json' };
+const { axes, questions, tasks } = data;
+export { axes, questions };
+export const version = 'photography-v1';
+export function valid(a: unknown): a is number[] {
+  return Array.isArray(a) && a.length === questions.length && a.every(n => n === 0 || n === 1);
+}
+export function calculateResult(a: number[]) {
+  const votes = axes.map(() => 0);
+  questions.forEach(({ axis }, i) => {
+    votes[axis] = (votes[axis] ?? 0) + (a[i] ?? 0);
+  });
+  const code = axes.map(({ keys }, i) => keys.charAt((votes[i] ?? 0) >= 3 ? 1 : 0)).join('');
+  return { code, votes, algorithm: 1 };
+}
+export function flip(code: string, index: number) {
+  const keys = axes[index]?.keys;
+  if (!keys) {
+    return code;
   }
-  return questions.every(({ id, options }) => {
-    const n = (input as Answers)[id];
-    return typeof n === 'number' && Number.isInteger(n) && n >= 0 && n < options.length;
-  });
+  return (
+    code.slice(0, index) + keys.charAt(code[index] === keys[0] ? 1 : 0) + code.slice(index + 1)
+  );
 }
-export function calculateResult(answers: Answers) {
-  return questions.map(q => {
-    const option = q.options[answers[q.id] ?? -1];
-    if (option === undefined) {
-      throw new Error(q.id);
-    }
-    return option;
-  });
+export function partner(code: string) {
+  return flip(flip(code, 0), 1);
 }
-export function compareResults(a: string[], b: string[]) {
-  const common = a.filter((v, i) => v === b[i]);
-  return { version, common, percent: Math.round((100 * common.length) / questions.length) };
+export function compareResults(sender: string, guest: string) {
+  const common = axes.flatMap(({ keys, left, right }, i) =>
+    sender[i] === guest[i] ? [sender[i] === keys[0] ? left : right] : [],
+  );
+  const diff = axes.findIndex((_, i) => sender[i] !== guest[i]);
+  return { sender, guest, common, task: tasks[diff < 0 ? axes.length : diff], algorithm: 1 };
 }
 export type Report = ReturnType<typeof compareResults>;
+export type Result = ReturnType<typeof calculateResult>;
 export interface State {
   ready: boolean;
-  scores?: string[];
-  invite?: string;
   incoming?: 'valid' | 'self' | 'expired';
-  history?: { report: string; created: number; sent: number }[];
+  attempts?: { id: string; submitted: number; invite: string | null; scores: Result }[];
+  history?: { report: Report; created: number }[];
 }

@@ -1,15 +1,23 @@
-import { calculateResult, compareResults, valid, version } from '../../src/lib/quiz/model';
+import {
+  type Result,
+  type Report,
+  calculateResult,
+  compareResults,
+  valid,
+  version,
+} from '../../src/lib/quiz/model';
 interface Statement {
   bind(...values: (number | string)[]): Statement;
   first<T>(): Promise<T | null>;
-  all(): Promise<{ results: unknown[] }>;
+  all<T>(): Promise<{ results: T[] }>;
   run(): Promise<unknown>;
 }
-interface Participant {
-  id: number;
-  scores: string | null;
+interface Attempt {
+  id: string;
+  owner: number;
+  scores: string;
   invite: string | null;
-  version: string | null;
+  submitted: number;
 }
 async function digest(value: string) {
   const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
@@ -53,23 +61,33 @@ export async function onRequest({
   const cookie = request.headers
     .get('Cookie')
     ?.match(/(?:^|;\s*)quiz_session=([a-f0-9-]{36})(?:;|$)/)?.[1];
-  const lookup = 'SELECT id,scores,invite,version FROM participants WHERE ';
   const me = cookie
     ? await db
-        .prepare(`${lookup}session=?`)
+        .prepare('SELECT id FROM participants WHERE session=?')
         .bind(await digest(cookie))
-        .first<Participant>()
+        .first<{ id: number }>()
     : null;
   const host =
     typeof invite === 'string' && invite.length === 36
       ? await db
-          .prepare(`${lookup}invite=? AND version=?`)
+          .prepare(
+            'SELECT owner,id,scores,invite,submitted FROM attempts WHERE invite=? AND version=?',
+          )
           .bind(invite, version)
-          .first<Participant>()
+          .first<Attempt>()
       : null;
-  const incoming = !invite ? undefined : !host ? 'expired' : host.id === me?.id ? 'self' : 'valid';
+  const incoming = !invite
+    ? undefined
+    : !host
+      ? 'expired'
+      : host.owner === me?.id
+        ? 'self'
+        : 'valid';
   if (!me) {
     if (action !== 'enter') {
+      if (action !== 'state' && action !== 'delete') {
+        return fail('身份已过期，请刷新并重新进入', 401);
+      }
       return reply({ ready: false, incoming });
     }
     if (
@@ -100,64 +118,76 @@ export async function onRequest({
     headers.set('Set-Cookie', 'quiz_session=; Path=/api/quiz; Secure; HttpOnly; Max-Age=0');
     return reply({ ready: false });
   }
+  const id = typeof data.id === 'string' ? data.id : '';
   if (action === 'submit') {
-    if (!valid(answers) || data.version !== version) {
-      return fail('请检查题目或刷新页面');
+    if (!valid(answers) || data.version !== version || !/^[0-9a-f-]{36}$/.test(id)) {
+      return fail('答卷无效，请刷新页面');
     }
+    const rawAnswers = JSON.stringify(answers);
     await db
       .prepare(
-        'UPDATE participants SET answers=?,scores=?,version=?,submitted=unixepoch() WHERE id=? AND answers IS NULL',
+        'INSERT INTO attempts(id,owner,version,answers,scores,submitted) VALUES(?,?,?,?,?,unixepoch()) ON CONFLICT(id) DO NOTHING',
       )
-      .bind(JSON.stringify(answers), JSON.stringify(calculateResult(answers)), version, me.id)
+      .bind(id, me.id, version, rawAnswers, JSON.stringify(calculateResult(answers)))
       .run();
-  } else if (action === 'share' && me.scores) {
-    await db
-      .prepare('UPDATE participants SET invite=? WHERE id=? AND invite IS NULL')
-      .bind(crypto.randomUUID(), me.id)
-      .run();
-  } else if (action === 'revoke') {
-    await db.prepare('UPDATE participants SET invite=NULL WHERE id=?').bind(me.id).run();
-  } else if (action === 'compare') {
     if (
-      !host?.invite ||
-      !host.scores ||
-      !me.scores ||
-      incoming !== 'valid' ||
-      me.version !== version
+      !(await db
+        .prepare('SELECT 1 FROM attempts WHERE id=? AND owner=? AND answers=? AND version=?')
+        .bind(id, me.id, rawAnswers, version)
+        .first())
     ) {
-      return fail('邀请已失效、来自自己或题目版本不同');
+      return fail('本次已提交，请重新测试', 409);
     }
-    const report = compareResults(JSON.parse(host.scores), JSON.parse(me.scores));
+  } else if (action === 'share' || action === 'revoke') {
+    await db
+      .prepare(
+        action === 'share'
+          ? 'UPDATE attempts SET invite=coalesce(invite,?) WHERE id=? AND owner=? AND version=?'
+          : 'UPDATE attempts SET invite=NULL WHERE id=? AND owner=? AND version=?',
+      )
+      .bind(...(action === 'share' ? [crypto.randomUUID()] : []), id, me.id, version)
+      .run();
+  } else if (action === 'compare') {
+    const own = await db
+      .prepare('SELECT scores FROM attempts WHERE id=? AND owner=? AND version=?')
+      .bind(id, me.id, version)
+      .first<{ scores: string }>();
+    if (!own || !host?.invite || incoming !== 'valid') {
+      return fail('邀请已失效或来自自己');
+    }
+    const report = compareResults(JSON.parse(host.scores).code, JSON.parse(own.scores).code);
     if (data.save === true) {
       await db
         .prepare(
-          'INSERT OR IGNORE INTO matches(sender,guest,report,created) SELECT id,?,?,unixepoch() FROM participants WHERE id=? AND invite=?',
+          'INSERT OR IGNORE INTO comparisons(sender,guest,report,created) SELECT id,?,?,unixepoch() FROM attempts WHERE id=? AND invite=?',
         )
-        .bind(me.id, JSON.stringify(report), host.id, host.invite)
+        .bind(id, JSON.stringify(report), host.id, host.invite)
         .run();
     }
     return reply({ report });
   } else if (action !== 'state' && action !== 'enter') {
-    return fail('请先完成问卷');
+    return fail('操作无效');
   }
-  const current =
-    action === 'state' ? me : await db.prepare(`${lookup}id=?`).bind(me.id).first<Participant>();
-  if (!current) {
-    return reply({ ready: false });
-  }
-  const history = current.scores
+  const { results } = await db
+    .prepare(
+      'SELECT id,submitted,scores,invite FROM attempts WHERE owner=? AND version=? ORDER BY submitted DESC,rowid DESC',
+    )
+    .bind(me.id, version)
+    .all<Omit<Attempt, 'owner'>>();
+  const attempts = results.map(row => ({ ...row, scores: JSON.parse(row.scores) as Result }));
+  const selected = attempts.find(a => a.id === id) ?? attempts[0];
+  const history = selected
     ? await db
         .prepare(
-          'SELECT report,created,sender=? AS sent FROM matches WHERE sender=? OR guest=? ORDER BY created DESC LIMIT 20',
+          'SELECT report,created FROM comparisons WHERE sender=? OR guest=? ORDER BY created DESC LIMIT 20',
         )
-        .bind(me.id, me.id, me.id)
-        .all()
+        .bind(selected.id, selected.id)
+        .all<{ report: string; created: number }>()
     : null;
   return reply({
     ready: true,
     incoming,
-    invite: current.invite,
-    scores: current.scores ? JSON.parse(current.scores) : null,
-    history: history?.results,
+    attempts,
+    history: history?.results.map(row => ({ ...row, report: JSON.parse(row.report) as Report })),
   });
 }

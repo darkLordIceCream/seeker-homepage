@@ -17,3 +17,23 @@ CREATE TABLE IF NOT EXISTS matches (
   CHECK(sender <> guest)
 );
 CREATE INDEX IF NOT EXISTS by_guest ON matches(guest);
+
+-- Keep sample-1 records intact. Invitations refer to immutable attempts.
+CREATE TABLE IF NOT EXISTS attempts (
+  id TEXT PRIMARY KEY,
+  owner INTEGER NOT NULL REFERENCES participants(id) ON DELETE CASCADE,
+  version TEXT NOT NULL,
+  answers TEXT NOT NULL,
+  scores TEXT NOT NULL,
+  invite TEXT UNIQUE,
+  submitted INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS by_owner ON attempts(owner,version,submitted);
+CREATE TABLE IF NOT EXISTS comparisons (
+  sender TEXT REFERENCES attempts(id) ON DELETE CASCADE,
+  guest TEXT REFERENCES attempts(id) ON DELETE CASCADE,
+  report TEXT NOT NULL,
+  created INTEGER NOT NULL,
+  PRIMARY KEY(sender,guest)
+);
+CREATE INDEX IF NOT EXISTS by_receiver ON comparisons(guest);

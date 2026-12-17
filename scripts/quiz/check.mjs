@@ -18,32 +18,50 @@ function client() {
 const a = client(),
   b = client(),
   c = client();
-const sample = { version: 'sample-1', answers: { subject: 0, light: 1, pace: 2, lens: 1 } };
+const sample = (v = 0) => ({
+  version: 'photography-v1',
+  id: crypto.randomUUID(),
+  answers: Array(20).fill(v),
+});
+const first = sample(),
+  { id } = first;
 try {
   await a('enter', { code: 'wrong' }, 403);
   await a('enter', { code: process.env.QUIZ_CODE });
-  await a('submit', { ...sample, answers: {} }, 400);
-  await a('submit', sample);
-  const { invite } = await a('share');
+  await a('submit', { ...first, version: 'sample-1' }, 400);
+  await a('submit', { ...first, answers: [1] }, 400);
+  await a('submit', first);
+  assert.equal((await a('submit', first)).attempts.length, 1);
+  await a('submit', { ...sample(1), id }, 409);
+  const { invite } = (await a('share', { id })).attempts[0];
   assert(invite);
-  await a('compare', { invite }, 400);
+  await a('compare', { id, invite }, 400);
+  assert.equal((await a('submit', sample(1))).attempts[0].scores.code, 'SWLE');
   for (const guest of [b, c]) {
     const access = await guest('enter', { invite });
-    assert(!access.scores && !access.answers);
-    await guest('submit', { ...sample, answers: { ...sample.answers, lens: 0 } });
-    await guest('submit', sample);
-    const result = await guest('compare', { invite });
-    assert.equal(result.report.percent, 75);
-    await guest('compare', { invite, save: true });
-    await guest('compare', { invite, save: true });
+    assert(!access.answers && !access.attempts);
+    const sheet = sample();
+    for (const i of [0, 5, 8]) {
+      sheet.answers[i] = 1;
+    }
+    await guest('submit', sheet);
+    const params = { invite, id: sheet.id };
+    const { report } = await guest('compare', params);
+    assert.equal(report.sender, 'PCND');
+    assert.equal(report.common.length, 3);
+    assert.equal((await guest('state')).history.length, 0);
+    await guest('compare', { ...params, save: true });
+    await guest('compare', { ...params, save: true });
   }
-  assert.equal((await a('state')).history.length, 2);
-  assert.equal((await b('state')).history.length, 1);
-  await a('revoke');
-  await b('compare', { invite }, 400);
+  assert.equal((await a('state', { id })).history.length, 2);
+  assert.equal((await a('state')).history.length, 0);
+  const state = await b('state');
+  assert.equal(state.history.length, 1);
+  await a('revoke', { id });
+  await b('compare', { invite, id: state.attempts[0].id }, 400);
   await a('delete');
   assert.equal((await c('state')).history.length, 0);
-  process.stdout.write('Quiz checks passed\n');
+  console.log('Quiz checks passed');
 } finally {
   await Promise.all([a, b, c].map(fn => fn('delete')));
 }
