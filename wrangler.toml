@@ -1,0 +1,8 @@
+name = "seeker-homepage"
+pages_build_output_dir = "./dist"
+compatibility_date = "2026-06-01"
+
+[[env.preview.d1_databases]]
+binding = "QUIZ"
+database_name = "seeker-quiz-preview"
+database_id = "06513dfe-493d-4b39-8e44-83f9e56cf5e4"

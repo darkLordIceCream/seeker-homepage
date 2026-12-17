@@ -3032,3 +3032,11 @@ shadcn 变量名上直接换值为 Seeker 色板 + 新增 --seeker-navy/blue/sky
 - 修：两处灯箱 prev path →
   `M15 18l-6-6 6-6`（与门厅/档案馆一致）；浏览器断言 + 截图确认四组按钮（双页灯箱 +
   storyview）方向与位置全对
+
+### 2026-12-17 · 摄影问卷技术预览（feat/quiz-prototype）
+
+- 用户批准 P0–P3，仅在预览分支验证。/quiz/ 四道模拟单选，题库和比对函数在 src/lib/quiz/model.ts，正式设计与评分待定。
+- /api/quiz 仅绑定预览 D1
+  seeker-quiz-preview。试用码或邀请进入，保存整份答案，双方共享需受邀者勾选。浏览器凭证 30 天，删除数据会清除双方报告。未做自动清理或正式上线。
+- 本地 init.sh 84 页、lint
+  0 错误 136 警告；独立类型检查 Functions；Wrangler 本地 D1 三人接口回归 scripts/quiz/check.mjs、Chromium 独立会话 50% 匹配与撤销删除通过，1440/390/320 双主题无横向溢出。微信实机与正式负载未测。

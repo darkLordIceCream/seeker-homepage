@@ -1,0 +1,349 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import { questions } from '@/lib/quiz/model';
+---
+
+<Layout description="四道模拟题，看看你和朋友拍照时有多少共同偏好。" title="摄影搭档测试 · Seeker">
+  <meta content="noindex,nofollow" name="robots" slot="head" />
+  <main id="main-content">
+    <p class="brand">SEEKER　/　试用版　01</p>
+    <h1>一起去拍照吗？</h1>
+    <p>4 道模拟题 · 约 1 分钟</p>
+    <p id="notice" role="status">正在读取记录…</p>
+    <p id="error" role="alert"></p>
+    <form hidden id="gate">
+      <label id="access"
+        >内部试用码<input
+          autocomplete="off"
+          id="code"
+          maxlength="64"
+          name="code"
+          required
+          type="text"
+        /></label
+      >
+      <button>开始答题</button>
+    </form>
+    <form hidden id="questions">
+      {
+        questions.map((q, i) => (
+          <fieldset>
+            <legend>
+              <span>0{i + 1}</span>
+              {q.title}
+            </legend>
+            <div>
+              {q.options.map((option, n) => (
+                <label>
+                  <input name={q.id} required type="radio" value={n} />
+                  {option}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        ))
+      }
+      <p>草稿保存在本机。提交后，完整答案和结果存入试用数据库，可随时删除。</p>
+      <button>提交并查看结果</button>
+    </form>
+    <section hidden id="result">
+      <h2>我的拍摄偏好</h2>
+      <strong id="scores"></strong>
+      <section hidden id="pair">
+        <h2>与邀请人比一比</h2>
+        <p>按相同答案的比例计算。双方同意分享后，邀请人可见相同比例和共同选项。</p>
+        <label><input id="save" type="checkbox" />保存到双方记录，让对方也能看到</label>
+        <button id="compare">查看匹配结果</button>
+        <p id="report" role="status"></p>
+      </section>
+      <h2>邀请朋友</h2>
+      <p>把链接发给朋友，或用另一台设备打开。拿到链接的人都可以参与。</p>
+      <button id="share">生成邀请链接</button>
+      <div hidden id="link">
+        <input aria-label="邀请链接" id="url" readonly type="text" />
+        <button id="copy">复制链接</button>
+        <button class="plain" id="revoke">撤销邀请</button>
+      </div>
+      <h2>最近的匹配 <button class="plain" id="refresh">刷新记录</button></h2>
+      <ul id="history"></ul>
+    </section>
+    <footer>
+      同一浏览器可在 30 天内访问记录。清除 Cookie 后无法找回，云端数据不会自动删除。
+      <button class="plain" hidden id="delete">删除我的数据</button>
+    </footer>
+  </main>
+</Layout>
+<script>
+  import { version, type State, type Report } from '@/lib/quiz/model';
+  const el = (id: string) => {
+    const node = document.getElementById(id);
+    if (!node) {
+      throw new Error(id);
+    }
+    return node;
+  };
+  const field = (id: string) => el(id) as HTMLInputElement;
+  const show = (id: string, visible: boolean) => {
+    el(id).hidden = !visible;
+  };
+  const params = new URLSearchParams(location.hash.slice(1));
+  const invite = params.get('invite');
+  const draft = `quiz-${version}`;
+  const form = el('questions') as HTMLFormElement;
+  function answers() {
+    return Object.fromEntries(Array.from(new FormData(form), ([k, v]) => [k, Number(v)]));
+  }
+  try {
+    const saved = JSON.parse(localStorage.getItem(draft) || '{}');
+    form.querySelectorAll<HTMLInputElement>('input').forEach(i => {
+      i.checked = saved[i.name] === Number(i.value);
+    });
+  } catch {
+    /* 草稿不可用时仍可填写 */
+  }
+  form.onchange = () => {
+    try {
+      localStorage.setItem(draft, JSON.stringify(answers()));
+    } catch {
+      el('error').textContent = '无法保存草稿，请勿刷新。';
+    }
+  };
+  function clear() {
+    form.reset();
+    try {
+      localStorage.removeItem(draft);
+    } catch {
+      /* 无本地存储 */
+    }
+  }
+  function summary(r: Report) {
+    return `相同选择 ${r.percent}% · ${r.common.join('、') || '每一题都选了不同的答案'}`;
+  }
+  function render(s: State) {
+    show('gate', !s.ready);
+    field('code').value = '';
+    show('questions', s.ready && !s.scores);
+    show('delete', s.ready);
+    show('result', !!s.scores);
+    const valid = s.incoming === 'valid';
+    show('access', !valid);
+    field('code').disabled = valid;
+    el('notice').textContent =
+      s.incoming === 'expired'
+        ? '邀请已失效，请向朋友索取新链接。'
+        : s.incoming === 'self'
+          ? '这是你自己的邀请，请发给朋友。'
+          : valid
+            ? '收到好友邀请，答完即可比对。'
+            : '';
+    if (!s.scores) {
+      return;
+    }
+    el('scores').textContent = s.scores.join(' · ');
+    show('pair', valid);
+    show('share', !s.invite);
+    show('link', !!s.invite);
+    el('copy').textContent = '复制链接';
+    field('url').value = s.invite ? `${location.origin}/quiz/#invite=${s.invite}` : '';
+    el('history').replaceChildren();
+    for (const row of s.history || []) {
+      const item = document.createElement('li');
+      item.textContent = `${
+        new Date(row.created * 1000).toLocaleString() +
+        (row.sent ? ' · 我邀请的朋友' : ' · 邀请我的朋友')
+      } · ${summary(JSON.parse(row.report))}`;
+      el('history').append(item);
+    }
+    if (!s.history?.length) {
+      el('history').textContent = '暂无双方共享的匹配记录。';
+    }
+  }
+  let busy = false;
+  async function run(action: string, extra: Record<string, unknown> = {}) {
+    if (busy) {
+      return;
+    }
+    busy = true;
+    el('error').textContent = '';
+    const buttons = document.querySelectorAll('main button');
+    buttons.forEach(b => b.setAttribute('disabled', ''));
+    try {
+      const response = await fetch('/api/quiz', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action, version, invite, ...extra }),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error || '服务暂时不可用');
+      }
+      if (action === 'compare') {
+        el('report').textContent =
+          summary(data.report) + (extra.save ? '（已共享）' : '（仅本次查看）');
+        if (extra.save) {
+          busy = false;
+          await run('state');
+        }
+        return;
+      }
+      if (action === 'delete' || action === 'submit') {
+        clear();
+        el('report').textContent = '';
+        field('save').checked = false;
+        window.scrollTo(0, 0);
+      }
+      render(data);
+    } catch (e) {
+      el('error').textContent = `${e instanceof Error ? e.message : '请求失败'}，请刷新后重试。`;
+      el('error').scrollIntoView();
+    } finally {
+      busy = false;
+      buttons.forEach(b => b.removeAttribute('disabled'));
+    }
+  }
+  el('gate').onsubmit = e => {
+    e.preventDefault();
+    void run('enter', {
+      code: String(new FormData(e.target as HTMLFormElement).get('code') || '').trim(),
+    });
+  };
+  form.onsubmit = e => {
+    e.preventDefault();
+    void run('submit', { answers: answers() });
+  };
+  for (const action of ['share', 'revoke']) {
+    el(action).onclick = () => {
+      void run(action);
+    };
+  }
+  el('refresh').onclick = () => {
+    void run('state');
+  };
+  el('compare').onclick = () => {
+    void run('compare', { save: field('save').checked });
+  };
+  el('delete').onclick = () => {
+    // eslint-disable-next-line no-alert -- 删除前需确认
+    if (confirm('将删除答案、邀请和双方的匹配记录，无法恢复。继续吗？')) {
+      void run('delete');
+    }
+  };
+  el('copy').onclick = async () => {
+    field('url').select();
+    try {
+      await navigator.clipboard.writeText(field('url').value);
+      el('copy').textContent = '已复制';
+    } catch {
+      el('copy').textContent = '请长按链接复制';
+    }
+  };
+  window.addEventListener('hashchange', () => location.reload());
+  void run('state');
+</script>
+<style>
+  main {
+    max-width: 44rem;
+    margin: auto;
+    padding: clamp(24px, 6vw, 64px) 20px;
+    line-height: 1.7;
+  }
+  .brand,
+  span {
+    color: var(--primary);
+    letter-spacing: 0.12em;
+    font-weight: 700;
+  }
+  span {
+    margin-right: 12px;
+  }
+  h1 {
+    font-size: clamp(28px, 6vw, 44px);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+  }
+  p,
+  footer,
+  li {
+    color: var(--muted-foreground);
+    font-size: 15px;
+    margin: 8px 0;
+  }
+  #notice,
+  #report,
+  strong {
+    color: var(--primary);
+    font-weight: 700;
+  }
+  #error {
+    color: var(--foreground);
+  }
+  h2,
+  legend {
+    font-size: 18px;
+    font-weight: 650;
+    margin-bottom: 8px;
+  }
+  h2,
+  form,
+  fieldset,
+  footer {
+    margin-top: 26px;
+  }
+  fieldset {
+    min-width: 0;
+  }
+  fieldset div {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  label {
+    display: block;
+  }
+  fieldset label {
+    flex: auto;
+    background: var(--card);
+    padding: 11px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+  }
+  fieldset label:has(:checked) {
+    background: var(--secondary);
+    border-color: var(--primary);
+  }
+  input {
+    accent-color: var(--primary);
+    margin-right: 8px;
+  }
+  input[type='text'] {
+    display: block;
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    background: var(--card);
+    margin-top: 8px;
+  }
+  button {
+    background: var(--primary);
+    color: var(--primary-foreground);
+    border-radius: 24px;
+    padding: 10px 20px;
+    cursor: pointer;
+    margin-top: 14px;
+  }
+  button:disabled {
+    opacity: 0.55;
+  }
+  button.plain {
+    color: var(--primary);
+    background: none;
+    font-size: 15px;
+    text-decoration: underline;
+  }
+  footer {
+    border-top: 1px solid var(--border);
+    padding-top: 18px;
+  }
+</style>
