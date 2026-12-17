@@ -2,7 +2,7 @@
 
 **Seeker追光者**（seeker-homepage）的 agent 工作手册——摄影小组官网（"拍一张照片，交一个朋友"）。技术栈：Astro
 7 + Tailwind CSS 4 + TypeScript 6（strict）；部署在 Cloudflare
-Pages，照片与视频素材在 Cloudflare R2。
+Workers，照片与视频素材在 Cloudflare R2。
 
 > 本文件是 agent 理解本仓的单一入口，也是**项目结构的唯一出处**——README 与各 playbook 只指向这里，不另行复制。文档与代码冲突时以代码为准，并把差异回报给用户。
 
@@ -148,8 +148,12 @@ pnpm preview           # 构建产物预览（有 HTML 缓存，改内容后强�
 
 ## 部署
 
-Cloudflare Pages（GitHub 集成，push `main` 自动部署；seeker-homepage.pages.dev +
-.club 自定义域）。部署后抽验生产 URL 返回 200 且内容正确。
+推送 `main` 后，Cloudflare Workers Builds 执行 `pnpm run build`，按
+`wrangler.toml` 发布到正式 Worker
+`seeker-homepage`。核对构建提交和 .club 正式域名内容。
+
+保留 Pages
+Git 集成作为回退。切回前核验 seeker-homepage.pages.dev 的版本与内容，暂停 Workers 自动构建并移除主域名 Worker 路由，保留 Pages 域名绑定与 DNS。
 
 ## 工件
 

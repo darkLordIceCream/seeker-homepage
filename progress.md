@@ -3043,3 +3043,11 @@ shadcn 变量名上直接换值为 Seeker 色板 + 新增 --seeker-navy/blue/sky
   build，确认 dist 不含试用问卷，再用 wrangler deploy。GitHub
   main 目前只自动更新 Pages，Workers 尚未接入自动部署。回退时移除主域名 Worker
   Route，并同步移除配置中的 routes，保留 Pages 与 DNS。回退前核对 Pages 版本。
+
+### 2026-12-17 · 正式官网接入 Workers Builds
+
+- 已在 Cloudflare 将 seeker-homepage 连接到 darkLordIceCream/seeker-homepage 的 main，构建使用 pnpm
+  run build，发布前检查 wrangler.toml，锁定 Wrangler
+  4.108.0。关闭 Workers 非生产分支构建，保留原 Pages
+  Git 集成。未合入问卷及试用数据。
+- 通过本地 init.sh 后以本次 PR 合并触发首次自动发布，线上结果以对应提交的构建记录为准。
