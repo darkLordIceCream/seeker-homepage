@@ -3040,3 +3040,20 @@ shadcn 变量名上直接换值为 Seeker 色板 + 新增 --seeker-navy/blue/sky
   seeker-quiz-preview。试用码或邀请进入，保存整份答案，双方共享需受邀者勾选。浏览器凭证 30 天，删除数据会清除双方报告。未做自动清理或正式上线。
 - 本地 init.sh 84 页、lint
   0 错误 136 警告；独立类型检查 Functions；Wrangler 本地 D1 三人接口回归 scripts/quiz/check.mjs、Chromium 独立会话 50% 匹配与撤销删除通过，1440/390/320 双主题无横向溢出。微信实机与正式负载未测。
+
+### 2026-12-17 · Workers 独立预览（refactor/workers-migration）
+
+- 依照
+  [Cloudflare 官方迁移指南](https://developers.cloudflare.com/workers/static-assets/migration-guides/migrate-from-pages/)
+  的 Pages
+  Functions 编译方案，保留原问卷与 Astro 构建，worker/index.js 仅将 /api/quiz 转给编译产物，其余走 ASSETS。保留 Pages 未命中回首页行为。
+- 本地 Wrangler 4.108.0，先运行 `pnpm run build:worker`
+  构建静态资源和独立的 .wrangler/compiled/index.js（仅运行 pnpm
+  build 不会更新接口），再运行 `wrangler dev --local` 或
+  `wrangler deploy`。独立预览 Worker 和 D1 均名为 seeker-quiz-workers-preview。新机器本地 D1 可用
+  `wrangler d1 execute QUIZ --local --file=scripts/quiz/schema.sql`
+  建表，试用码摘要需另行配置。
+- 本机直发 https://seeker-quiz-workers-preview.djhannyuan.workers.dev/quiz/
+  ，未切域名，未启用 Git 自动部署。原 Pages 及原 D1 不变。回退时沿用原 Pages 链接，两边数据与登录状态不互通。
+- init.sh 84 页，lint
+  0 错误 136 既有警告。线上及本地 84 页标题、door-data.json 抽样、4 条 302、三人接口、双人浏览器测试通过。12:51 两站问卷入口 320/390/1440 明暗截图逐字节相同。线上测试库参与者和匹配记录归零。/gallery 自动补斜杠为 307（Pages 为 308），目标一致。未做压力测试、微信实机及全站逐页交互验收。

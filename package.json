@@ -15,7 +15,8 @@
     "astro:check": "astro check",
     "type-check": "astro check && tsc --noEmit",
     "commit": "git-cz",
-    "commitlint": "commitlint --edit"
+    "commitlint": "commitlint --edit",
+    "build:worker": "pnpm run build && wrangler pages functions build --outdir=./.wrangler/compiled --compatibility-date=2026-06-01"
   },
   "dependencies": {
     "@fontsource/noto-serif-sc": "^5.3.1",
